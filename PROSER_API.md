@@ -25,16 +25,17 @@ asset access, revisions, receipts and publication authority.
 
 ## Health and metadata
 
-| Method | Path             | Purpose                                                             |
-| ------ | ---------------- | ------------------------------------------------------------------- |
-| `GET`  | `/health`        | Process liveness plus database, Redis, revision, and build metadata |
-| `GET`  | `/health/queue`  | Workflow queue counts, workers, latency, failures, and pause state  |
-| `GET`  | `/health/redis`  | Redis connectivity                                                  |
-| `GET`  | `/api`           | API metadata                                                        |
-| `GET`  | `/api/health`    | API-router liveness                                                 |
-| `GET`  | `/api/readiness` | Bounded database, Redis and editorial component readiness states    |
-| `GET`  | `/api/docs`      | Swagger UI                                                          |
-| `GET`  | `/api/docs.json` | OpenAPI JSON                                                        |
+| Method | Path                   | Purpose                                                                                                                                                         |
+| ------ | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET`  | `/health`              | Process liveness plus database, Redis, revision, and build metadata                                                                                             |
+| `GET`  | `/health/queue`        | Workflow queue counts, workers, latency, failures, and pause state                                                                                              |
+| `GET`  | `/health/redis`        | Redis connectivity                                                                                                                                              |
+| `GET`  | `/api`                 | API metadata                                                                                                                                                    |
+| `GET`  | `/api/health`          | API-router liveness                                                                                                                                             |
+| `GET`  | `/api/readiness`       | Bounded database, Redis and editorial component readiness states                                                                                                |
+| `GET`  | `/api/v1/audit/export` | Suite audit export (HiveAuditRecord v1) for Cindertrace; Oathweave service token with `proser:audit:read`, see [audit export](docs/CINDERTRACE_AUDIT_EXPORT.md) |
+| `GET`  | `/api/docs`            | Swagger UI                                                                                                                                                      |
+| `GET`  | `/api/docs.json`       | OpenAPI JSON                                                                                                                                                    |
 
 ## Authentication
 
@@ -391,23 +392,24 @@ The retired Factory, Wizard, NovelRun, ReviewRun, quality-scan, and continuity-s
 
 ## Deployment-relevant environment
 
-| Variable                                                      | Purpose                                                                             |
-| ------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `DATABASE_URL`                                                | Required PostgreSQL URL on the Compose network or an operator-configured endpoint   |
-| `DATABASE_POOL_SIZE`                                          | Per-process PostgreSQL pool ceiling, bounded from 2 to 100 (default `20`)           |
-| `POSTGRES_PASSWORD`                                           | Host-local credential consumed by Compose and the Factory connection URL            |
-| `MIGRATION_EVIDENCE_SIGNING_KEY`                              | Host-local HMAC key for signed one-time cutover evidence                            |
-| `FACTORY_AUTH_SECRET`                                         | Author-to-Factory JWT verification                                                  |
-| `INTERNAL_API_SECRET`                                         | Internal API authentication                                                         |
-| `METRICS_TOKEN`                                               | Required production credential for `GET /api/metrics`                               |
-| `HERMES_AGENT_AUTH_SECRET`                                    | Dedicated Hermes JWT verification                                                   |
-| `REDIS_URL` or `REDIS_HOST`/`REDIS_PORT`                      | BullMQ, rate limits, caching, and workflow coordination                             |
-| `INFERENCE_HOST`                                              | Preferred OpenAI-compatible endpoint; current topology uses `http://127.0.0.1:8000` |
-| `OLLAMA_BASE_URL`, `VLLM_BASE_URL`                            | Compatibility endpoint aliases                                                      |
-| `OLLAMA_MODEL`, `VLLM_MODEL`                                  | Compatibility model aliases                                                         |
-| `WEBUI_FORGE_URL`                                             | Current image endpoint, default `http://127.0.0.1:7861`                             |
-| `CORS_ALLOWLIST`                                              | Comma-separated production browser origins                                          |
-| `TLS_ENABLED`, `TLS_CERT_FILE`, `TLS_KEY_FILE`, `TLS_CA_FILE` | Native HTTPS                                                                        |
+| Variable                                                             | Purpose                                                                                                                     |
+| -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`                                                       | Required PostgreSQL URL on the Compose network or an operator-configured endpoint                                           |
+| `DATABASE_POOL_SIZE`                                                 | Per-process PostgreSQL pool ceiling, bounded from 2 to 100 (default `20`)                                                   |
+| `POSTGRES_PASSWORD`                                                  | Host-local credential consumed by Compose and the Factory connection URL                                                    |
+| `MIGRATION_EVIDENCE_SIGNING_KEY`                                     | Host-local HMAC key for signed one-time cutover evidence                                                                    |
+| `FACTORY_AUTH_SECRET`                                                | Author-to-Factory JWT verification                                                                                          |
+| `INTERNAL_API_SECRET`                                                | Internal API authentication                                                                                                 |
+| `METRICS_TOKEN`                                                      | Required production credential for `GET /api/metrics`                                                                       |
+| `HERMES_AGENT_AUTH_SECRET`                                           | Dedicated Hermes JWT verification                                                                                           |
+| `REDIS_URL` or `REDIS_HOST`/`REDIS_PORT`                             | BullMQ, rate limits, caching, and workflow coordination                                                                     |
+| `INFERENCE_HOST`                                                     | Preferred OpenAI-compatible endpoint; current topology uses `http://127.0.0.1:8000`                                         |
+| `OLLAMA_BASE_URL`, `VLLM_BASE_URL`                                   | Compatibility endpoint aliases                                                                                              |
+| `OLLAMA_MODEL`, `VLLM_MODEL`                                         | Compatibility model aliases                                                                                                 |
+| `WEBUI_FORGE_URL`                                                    | Current image endpoint, default `http://127.0.0.1:7861`                                                                     |
+| `CORS_ALLOWLIST`                                                     | Comma-separated production browser origins                                                                                  |
+| `TLS_ENABLED`, `TLS_CERT_FILE`, `TLS_KEY_FILE`, `TLS_CA_FILE`        | Native HTTPS                                                                                                                |
+| `OATHWEAVE_ISSUER`, `OATHWEAVE_JWKS_URL`, `OATHWEAVE_NATIVE_ISSUERS` | Oathweave service-token verification for the [audit export](docs/CINDERTRACE_AUDIT_EXPORT.md); the export is off when unset |
 
 Nova service-principal writes require an exact v2 mission grant and the complete
 Magnus shared-resource fence header set. `GET

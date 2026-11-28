@@ -24,6 +24,8 @@ describe('session revocation', () => {
     for (const [key, value] of [['HERMES_AGENT_AUTH_SECRET', previousHermes.secret], ['HERMES_AGENT_ALLOWED_OWNER_GITHUB_IDS', previousHermes.owners]] as const) {
       if (value === undefined) delete process.env[key]; else process.env[key] = value;
     }
+    const users = await databaseService.client.user.findMany({ where: { githubId: { in: [IDENTITY, 'service:hermes-agent'] } }, select: { id: true } });
+    await databaseService.client.auditLog.deleteMany({ where: { userId: { in: users.map((user) => user.id) } } });
     await databaseService.client.user.deleteMany({ where: { githubId: { in: [IDENTITY, 'service:hermes-agent'] } } });
   });
 
@@ -37,6 +39,10 @@ describe('session revocation', () => {
     const revoked = await call('post', '/api/settings/sessions/revoke', stolen);
     expect(revoked.status).toBe(200);
     expect(Date.parse(revoked.body.data.revokedBefore)).toBeGreaterThan(signedInAt * 1000);
+    // The revocation is audited with the same instant.
+    const owner = await databaseService.client.user.findUniqueOrThrow({ where: { githubId: IDENTITY } });
+    const audit = await databaseService.client.auditLog.findFirstOrThrow({ where: { userId: owner.id, entityType: 'user' }, orderBy: { id: 'desc' } });
+    expect(audit.metadata).toEqual({ action: 'sessions-revoke', revokedBefore: revoked.body.data.revokedBefore });
 
     const refused = await call('get', '/api/books', stolen);
     expect(refused.status).toBe(401);

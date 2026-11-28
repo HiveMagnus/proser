@@ -538,10 +538,13 @@ model AuditLog {
   entityId   Int?     @map("entity_id")
   metadata   Json?
   createdAt  DateTime @default(now()) @map("created_at")
+  /// The writing transaction (xid8), for the commit-safe audit export order.
+  xactId     Unsupported("xid8")? @default(dbgenerated("pg_current_xact_id()")) @map("xact_id")
 
   @@index([userId], map: "idx_audit_log_user")
   @@index([entityType, entityId], map: "idx_audit_log_entity")
   @@index([createdAt], map: "idx_audit_log_created")
+  @@index([xactId, id], map: "idx_audit_log_export")
   @@map("audit_log")
 }
 

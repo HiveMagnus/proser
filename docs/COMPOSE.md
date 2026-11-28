@@ -128,6 +128,16 @@ INFERENCE_API_KEY=<the server's key>
 INFERENCE_MODEL=qwen3.6-35b
 ```
 
+To route model calls through the suite's gateway, see
+[Emberpath as the model gateway](EMBERPATH.md).
+
+## Suite audit export
+
+Factory serves its audit log as HiveAuditRecord v1 at `/api/v1/audit/export`
+for Cindertrace. It is off until `OATHWEAVE_ISSUER` and `OATHWEAVE_JWKS_URL`
+are set; see the [audit export guide](CINDERTRACE_AUDIT_EXPORT.md) for the
+Oathweave client, the HTTPS route and the Cindertrace source.
+
 ## Check and stop the installation
 
 ```bash
