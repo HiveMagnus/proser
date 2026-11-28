@@ -32,6 +32,7 @@ describe('Oathweave OIDC accounts', () => {
     });
     const ids = users.map((user) => user.id);
     if (!ids.length) return;
+    await prisma().auditLog.deleteMany({ where: { userId: { in: ids } } });
     await prisma().book.deleteMany({ where: { userId: { in: ids } } });
     await prisma().user.deleteMany({ where: { id: { in: ids } } });
   };
@@ -61,6 +62,9 @@ describe('Oathweave OIDC accounts', () => {
     expect(linked.githubId).toBe(`iam:${username}`);
     expect(titles(await books(relayToken(username)))).toContain('Relay manuscript');
     expect(await prisma().user.count({ where: { username } })).toBe(1);
+    // The link is audited once, for the suite audit export.
+    const audits = await prisma().auditLog.findMany({ where: { userId: relayUser.id, entityType: 'user' } });
+    expect(audits.map((row) => row.metadata)).toEqual([{ action: 'oathweave-link' }]);
   });
 
   it('keys later sign-ins on the subject even after the Oathweave username changes', async () => {
@@ -81,6 +85,8 @@ describe('Oathweave OIDC accounts', () => {
     expect(titles(response)).toEqual([]);
     const created = await prisma().user.findUniqueOrThrow({ where: { oathweaveSubject: `${PREFIX}subject-new` } });
     expect(created.githubId).toBe(`iam:${username}`);
+    const audits = await prisma().auditLog.findMany({ where: { userId: created.id, entityType: 'user' } });
+    expect(audits.map((row) => [row.action, row.metadata])).toEqual([['create', { action: 'oathweave-account-create', separateFromLinkedUsername: false }]]);
   });
 
   it('never hands an account linked to one subject to another subject with the same username', async () => {
@@ -91,6 +97,7 @@ describe('Oathweave OIDC accounts', () => {
     expect(titles(other)).not.toContain('Original owner');
     const separate = await prisma().user.findUniqueOrThrow({ where: { oathweaveSubject: `${PREFIX}subject-other` } });
     expect(separate.githubId).toBe(`oathweave:${PREFIX}subject-other`);
+    expect((await prisma().auditLog.findFirstOrThrow({ where: { userId: separate.id, entityType: 'user' } })).metadata).toEqual({ action: 'oathweave-account-create', separateFromLinkedUsername: true });
     expect(titles(await books(oidcToken(username, `${PREFIX}subject-original`)))).toContain('Original owner');
   });
 

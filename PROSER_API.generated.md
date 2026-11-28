@@ -239,6 +239,7 @@ The rate-limit column is sourced from the same constants used by rate-limited ru
 | PUT | `/api/settings` | Bearer JWT | — | No route-specific limit | Hermes-supported API operation |
 | GET | `/api/settings/about` | Bearer JWT | — | No route-specific limit | Get the running Proser release version and revision |
 | GET | `/api/shared-resource-operations/{operationId}` | Bearer JWT | — | No route-specific limit | Recover a fenced Nova provider operation |
+| GET | `/api/v1/audit/export` | oathweaveService | — | No route-specific limit | Suite audit export (HiveAuditRecord v1) |
 | GET | `/api/workflows/{runId}` | Bearer JWT | — | No route-specific limit | Hermes-supported API operation |
 | GET | `/api/workflows/{runId}/artifacts` | Bearer JWT | — | No route-specific limit | Hermes-supported API operation |
 | POST | `/api/workflows/{runId}/cancel` | Bearer JWT | — | No route-specific limit | Hermes-supported API operation |

@@ -42,6 +42,7 @@ For a source build or an upgrade of an existing installation, follow the
 | `PROSER_WEB_PORT`, `PROSER_ORIGIN`                       | Select a different web port and update the browser URL to match.                                                      |
 | `LOCAL_AUTH_USERNAME`, `LOCAL_AUTH_PASSWORD`             | Change the local login credentials.                                                                                   |
 | `OATHWEAVE_OIDC_ISSUER`, `OATHWEAVE_OIDC_CLIENT_ID`      | Sign in through Oathweave with OpenID Connect; see the [Oathweave OIDC guide](docs/OATHWEAVE_OIDC.md).                |
+| `OATHWEAVE_ISSUER`, `OATHWEAVE_JWKS_URL`                 | Let Cindertrace collect the audit log; see the [audit export guide](docs/CINDERTRACE_AUDIT_EXPORT.md).                |
 
 The generated config enables direct Factory access at `http://127.0.0.1:3001`
 for API and agent clients. Use the base Compose file to keep Factory internal.
@@ -61,6 +62,8 @@ authentication, persistent volumes, and upgrades.
 - Write and revise using the [manuscript workspace](ProserAuthor/docs/STRUCTURED_EDITOR.md),
   [mobile guide](ProserAuthor/docs/MOBILE.md), and
   [revision campaigns](ProserAuthor/docs/REVISION_CAMPAIGNS.md).
+- Use the suite's [Emberpath model gateway](docs/EMBERPATH.md) for text models and
+  forward the audit log to [Cindertrace](docs/CINDERTRACE_AUDIT_EXPORT.md).
 - Connect agents and scripts with the [Factory API](PROSER_API.md),
   [Hermes plugin](ProserFactory/HERMES_AGENT_PLUGIN.md), or
   [local operator CLI](ProserFactory/CLI.md).

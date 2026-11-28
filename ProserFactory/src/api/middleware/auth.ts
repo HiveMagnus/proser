@@ -368,7 +368,10 @@ async function sessionsRevokedBefore(userId: number): Promise<number | null> {
 /** Invalidate every browser session of this account signed in before now. */
 export async function revokeUserSessions(userId: number): Promise<Date> {
   const revokedBefore = new Date();
-  await databaseService.client.user.update({ where: { id: userId }, data: { sessionsRevokedBefore: revokedBefore } });
+  await databaseService.client.$transaction([
+    databaseService.client.user.update({ where: { id: userId }, data: { sessionsRevokedBefore: revokedBefore } }),
+    databaseService.client.auditLog.create({ data: { userId, entityType: 'user', entityId: userId, action: 'update', metadata: { action: 'sessions-revoke', revokedBefore: revokedBefore.toISOString() } } }),
+  ]);
   sessionRevocations.set(userId, { revokedBefore: revokedBefore.getTime(), checkedAt: Date.now() });
   return revokedBefore;
 }
@@ -448,7 +451,12 @@ async function ensureOathweaveUser(payload: BackendTokenPayload, identity: Resol
 
     const byHandle = identity.githubId ? await prisma.user.findUnique({ where: { githubId: identity.githubId } }) : null;
     if (byHandle && byHandle.oathweaveSubject === null) {
-      const linked = await prisma.user.updateMany({ where: { id: byHandle.id, oathweaveSubject: null }, data: { oathweaveSubject: subject } });
+      // The link and its audit record commit together, for the suite audit export.
+      const linked = await prisma.$transaction(async (tx) => {
+        const result = await tx.user.updateMany({ where: { id: byHandle.id, oathweaveSubject: null }, data: { oathweaveSubject: subject } });
+        if (result.count === 1) await tx.auditLog.create({ data: { userId: byHandle.id, entityType: 'user', entityId: byHandle.id, action: 'update', metadata: { action: 'oathweave-link' } } });
+        return result;
+      });
       if (linked.count === 1) {
         logger.info({ userId: byHandle.id, githubId: byHandle.githubId }, 'Linked account to its Oathweave subject on first OIDC sign-in');
         return resolved(byHandle);
@@ -462,14 +470,19 @@ async function ensureOathweaveUser(payload: BackendTokenPayload, identity: Resol
       logger.warn({ existingUserId: byHandle.id, githubId: byHandle.githubId }, 'Oathweave username belongs to an account linked to another subject; using a separate account');
     }
     try {
-      const created = await prisma.user.create({
-        data: {
-          githubId,
-          username: identity.username,
-          email: identity.email || null,
-          avatarUrl: identity.avatarUrl || null,
-          oathweaveSubject: subject,
-        },
+      const created = await prisma.$transaction(async (tx) => {
+        const user = await tx.user.create({
+          data: {
+            githubId,
+            username: identity.username,
+            email: identity.email || null,
+            avatarUrl: identity.avatarUrl || null,
+            oathweaveSubject: subject,
+          },
+        });
+        // A username already linked to another subject gets a separate account; say so in the audit.
+        await tx.auditLog.create({ data: { userId: user.id, entityType: 'user', entityId: user.id, action: 'create', metadata: { action: 'oathweave-account-create', separateFromLinkedUsername: Boolean(byHandle) } } });
+        return user;
       });
       logger.info({ userId: created.id, githubId }, 'Created account for a new Oathweave OIDC user');
       return resolved(created);

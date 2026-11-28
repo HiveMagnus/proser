@@ -25,6 +25,7 @@ import { openApiSpec } from './docs/openapi';
 import { aiRequestQueue } from '../lib/ai/requestQueue';
 import editorialRouter, { editorialBookRouter } from './routes/editorial';
 import sharedResourceOperationsRouter from './routes/sharedResourceOperations';
+import auditExportRouter from './routes/auditExport';
 import { validatePassRegistry } from '../services/editorial/passRegistry';
 import { cachedCorpusValidation } from '../services/editorial/qualityLab/corpusLoader';
 import { editorialMetricsSnapshot } from '../services/editorial/metrics';
@@ -153,6 +154,8 @@ for (const [name, register] of [
       .json({ success: false, error: { code } });
   }
 });
+// The suite audit export for Cindertrace; Oathweave service tokens only.
+router.use('/v1/audit', auditExportRouter);
 router.use('/shared-resource-operations', sharedResourceOperationsRouter);
 router.use('/books', booksRouter);
 router.use('/prompts', promptsRouter);

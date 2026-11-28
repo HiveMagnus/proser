@@ -6,7 +6,29 @@ are in the [Compose guide](docs/COMPOSE.md#upgrades-and-recovery).
 
 ## Unreleased
 
-Nothing yet.
+### Suite integration
+
+- Factory serves its audit log as HiveAuditRecord v1 at
+  `GET /api/v1/audit/export`, the suite pattern Cindertrace's collector pulls.
+  Only Oathweave service tokens for the `proser` audience holding
+  `proser:audit:read` may read it, verified with `@hivemagnus/hive-common`
+  `/oathweave`; records and cursors use hive-common `/audit`. Records carry IDs,
+  hashes, counts and flags, never manuscript text, titles, names or email
+  addresses. Pages follow the writing transaction, so a row from a long
+  transaction is never skipped. The export is off until `OATHWEAVE_ISSUER` and
+  `OATHWEAVE_JWKS_URL` are set. See
+  [the audit export guide](docs/CINDERTRACE_AUDIT_EXPORT.md).
+- New audit records: a first Oathweave OIDC sign-in that creates or links an
+  account, and signing out every browser session.
+- [Emberpath as the model gateway](docs/EMBERPATH.md) documents pointing
+  Factory's OpenAI-compatible inference settings at Emberpath.
+
+### Database
+
+- Migration `20261128000000_audit_export_order` adds the nullable
+  `audit_log.xact_id` column (the writing transaction, defaulted by the
+  database) and its index. Existing rows take the migration's transaction ID
+  without a table rewrite; earlier releases ignore the column.
 
 ## v1.2.2 (2026-11-28)
 

@@ -20,6 +20,18 @@ a newer release. The general procedure (back up, switch the checkout and
 5. Check `docker compose ps` (Author, Factory and the worker are `healthy`),
    both readiness URLs, and the version on the Settings page.
 
+## Unreleased
+
+- **Database migration:** `20261128000000_audit_export_order` adds the
+  nullable `audit_log.xact_id` column and the `idx_audit_log_export` index. It
+  is additive; apply it with the usual `migrate deploy` step. Earlier images
+  ignore the column, so a code-only rollback needs no database change.
+- **Optional audit export:** to let Cindertrace collect Proser's audit log, set
+  `OATHWEAVE_ISSUER`, `OATHWEAVE_JWKS_URL` (and `OATHWEAVE_NATIVE_ISSUERS` when
+  Oathweave signs service tokens with its native issuer) in `.env.compose` and
+  follow [the audit export guide](docs/CINDERTRACE_AUDIT_EXPORT.md). Nothing to
+  do otherwise; the export answers `503` until configured.
+
 ## v1.2.2
 
 - **Local sign-in:** throttling and the trusted-proxy source address now come

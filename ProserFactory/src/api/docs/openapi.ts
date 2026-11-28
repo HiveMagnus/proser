@@ -33,6 +33,12 @@ function registerPath(registration: OpenApiPathRegistration): void {
   registry.registerPath(registration);
 }
 
+registry.registerComponent('securitySchemes', 'oathweaveService', {
+  type: 'http',
+  scheme: 'bearer',
+  bearerFormat: 'JWT',
+  description: 'Oathweave client-credentials access token for the proser audience.',
+});
 registry.registerComponent('securitySchemes', 'bearerAuth', {
   type: 'http',
   scheme: 'bearer',
@@ -236,6 +242,20 @@ registerPath({
   responses: {
     200: successEnvelope(z.object({ components: z.object({ database: z.enum(['ready', 'unavailable']), redis: z.enum(['healthy', 'disabled', 'unavailable']), editorialRegistry: z.enum(['ready', 'unavailable']), editorialCorpus: z.enum(['ready', 'unavailable']), workers: z.enum(['ready', 'disabled', 'unavailable']), redisPersistence: z.enum(['ready', 'disabled', 'unavailable']) }), ready: z.boolean() }), 'Ready'),
     503: errorResponse('Not ready', 503),
+  },
+});
+
+registerPath({
+  method: 'get', path: '/api/v1/audit/export', summary: 'Suite audit export (HiveAuditRecord v1)', tags: ['System'],
+  description: 'Audit records oldest first for Cindertrace, paged by writing transaction then ID so a later commit never falls behind the cursor. Requires an Oathweave service token for the proser audience holding proser:audit:read. The body is the suite page { data, nextCursor }, not the Factory envelope; nextCursor is null only when nothing was read. Records carry IDs, hashes, counts and flags, never manuscript content, titles, names or email addresses.',
+  security: [{ oathweaveService: [] }],
+  request: { query: z.object({ after: z.string().max(512).optional(), limit: z.coerce.number().int().min(1).optional().openapi({ description: '1 to 200 (default 100); larger values are held to 200' }) }) },
+  responses: {
+    200: { description: 'HiveAuditRecord v1 page', content: { 'application/json': { schema: z.object({ data: z.array(z.record(z.string(), z.unknown())), nextCursor: z.string().nullable() }) } } },
+    400: errorResponse('Malformed cursor or limit', 400),
+    401: errorResponse('Missing or invalid Oathweave service token', 401),
+    403: errorResponse('Token lacks proser:audit:read', 403),
+    503: errorResponse('Export not configured or token verification unavailable', 503),
   },
 });
 
