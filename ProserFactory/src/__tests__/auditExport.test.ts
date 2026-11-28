@@ -141,12 +141,38 @@ describe('suite audit export', () => {
     expect(deleted).toMatchObject({ product: 'proser', action: 'book.delete', outcome: 'success', actor: { type: 'user', id: `iam:${PREFIX}writer`, displayName: `${PREFIX}writer` }, target: { type: 'book', id: String(bookId) } });
     expect(policy).toMatchObject({ action: 'book.ai_policy_set', details: { aiDisabled: true, operation: 'book-ai-policy' } });
     expect(imported).toMatchObject({ action: 'book.import_commit', details: { originalId: 'original-1', reportHash: 'a'.repeat(64) } });
-    expect(agent).toMatchObject({ action: 'book.plot_thread_mutation', actor: { type: 'service', id: 'service:hermes-agent' }, details: { accountId: `iam:${PREFIX}writer`, token: '[REDACTED]' } });
+    expect(agent).toMatchObject({ action: 'book.plot_thread_mutation', actor: { type: 'service', id: 'service:hermes-agent' }, details: { accountId: `iam:${PREFIX}writer` } });
+    expect(agent.details).not.toHaveProperty('token');
     expect(failed).toMatchObject({ action: 'book.plot_thread_review_not_dispatched', outcome: 'failure' });
     expect(workflow).toMatchObject({ action: 'book.workflow_start', details: { workflowRunId: 'run-1' } });
     const text = JSON.stringify(all);
     for (const leaked of ['Secret Manuscript Title', 'writer@example.test', 'fake-secret-value', 'Once upon a time', 'Chapter One text', 'deep']) expect(text).not.toContain(leaked);
     for (const record of all) expect(new Date(record.occurredAt).toISOString()).toBe(record.occurredAt);
+  });
+
+  it('exports only allow-listed detail keys: prompts, image settings, file names and free text never leave', async () => {
+    const prompt = 'A lighthouse at dusk, painted in oils, secret-prompt-text';
+    const config = JSON.stringify({ prompt, negativePrompt: 'blurry hands', model: 'flux', seed: 7, width: 1024 });
+    const rows = [
+      // The selected-artwork backfill stores the asset's old and new image settings.
+      { action: 'update', entityType: 'book', entityId: bookId, metadata: { action: 'backfill-selected-artwork-registration', assetId: 41, changed: true, sha256: 'b'.repeat(64), byteLength: 2048, oldConfigJson: config, newConfigJson: JSON.stringify({ ...JSON.parse(config), sha256: 'b'.repeat(64) }) } },
+      // A book archive import stores the source archive's names and losses.
+      { action: 'update', entityType: 'book', entityId: bookId, metadata: { action: 'import-book-archive', operationId: 'op-archive', archiveSha256: 'c'.repeat(64), source: { originalName: 'my-secret-novel.zip', originalSource: 'secret-source-host' }, counts: { scenes: 3 }, losses: [{ message: 'secret loss text' }] } },
+      // A future operation with prompt-like keys, and allow-listed keys holding free text.
+      { action: 'update', entityType: 'book', entityId: bookId, metadata: { action: 'future-image-regenerate', prompt, imagePrompt: prompt, configJson: config, description: 'secret description', originalName: 'secret-file.docx', status: 'a status with secret words', operationId: `${'x'.repeat(200)}-secret-long-id`, reportHash: 'not-a-hash-secret', outcome: { prompt }, decision: [prompt], revokedBefore: 'yesterday-secret', byteLength: -1, aiDisabled: 'true', changeId: 'change-1' } },
+    ];
+    const ids: number[] = [];
+    for (const data of rows) ids.push((await prisma().auditLog.create({ data: { userId, ...data } })).id);
+    seeded.push(...ids);
+    const records = (await walk(200)).filter((record) => ids.includes(Number(record.id.split(':').at(-1))));
+    expect(records).toHaveLength(3);
+    const [artwork, archive, future] = records;
+    expect(artwork.details).toEqual({ storedAction: 'update', operation: 'backfill-selected-artwork-registration', assetId: 41, changed: true, sha256: 'b'.repeat(64), byteLength: 2048 });
+    expect(archive.details).toEqual({ storedAction: 'update', operation: 'import-book-archive', operationId: 'op-archive', archiveSha256: 'c'.repeat(64) });
+    expect(future).toMatchObject({ action: 'book.future_image_regenerate' });
+    expect(future.details).toEqual({ storedAction: 'update', operation: 'future-image-regenerate', changeId: 'change-1' });
+    const text = JSON.stringify(records);
+    for (const leaked of ['secret', 'lighthouse', 'blurry', 'flux', 'prompt', 'Prompt', 'ConfigJson', 'originalName', 'originalSource', '.zip', '.docx']) expect(text).not.toContain(leaked);
   });
 
   it('records session revocation and exports it as an account action', async () => {

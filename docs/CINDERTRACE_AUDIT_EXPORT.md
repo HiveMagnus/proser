@@ -25,11 +25,28 @@ Every `audit_log` row becomes one record with product `proser`:
 | `outcome`    | `failure` for operations Proser records as not carried out, otherwise `success`.                                                                                                                              |
 | `actor`      | The account (`iam:<username>`, `oathweave:<subject>` or `user:<id>`, with its name), or the agent or service that acted for it (for example `service:hermes-agent`; the account is then `details.accountId`). |
 | `target`     | The entity type and ID (book, scene, codex entry, user, …).                                                                                                                                                   |
-| `details`    | IDs, hashes, counts and flags of the operation, redacted with hive-common.                                                                                                                                    |
+| `details`    | `storedAction`, `operation` and the allow-listed IDs, hashes, status tokens, counts, flags and timestamps of the operation (see below).                                                                        |
 
-Records never carry manuscript text, titles, codex names, summaries, prompts,
-conversion reports or email addresses. Secret-looking values are replaced with
-`[REDACTED]`. Proser records these security events in the audit log:
+Details are an allow-list, not a filter. Only named keys leave Proser, and each
+value must have its expected shape: an identifier (`operationId`, `previewId`,
+`originalId`, revision and run IDs, …), a 64-character hex hash (`reportHash`,
+`originalSha256`, `sha256`, …), a short status token (`status`, `outcome`,
+`decision`, `entryType`, …), a boolean flag (`aiDisabled`, `changed`, …), a
+non-negative count (`byteLength`) or an ISO timestamp (`revokedBefore`). Every
+other key, every nested object or array and every value that does not match
+its shape is dropped, so a row stored by a future operation cannot leak new
+fields. Operations whose rows hold sensitive fields are narrowed further: the
+selected-artwork backfill exports only `assetId`, `changed`, `sha256` and
+`byteLength` (never the old or new image settings and their prompts), and a
+book archive import only `operationId` and `archiveSha256` (never source file
+names, counts or losses). The list is `SAFE_DETAILS` and `ACTION_DETAILS` in
+`ProserFactory/src/services/auditExportService.ts`; add a key there, with its
+shape, only when its values can never hold writing, prompts or names.
+
+Records therefore never carry manuscript text, titles, codex names, summaries,
+prompts, image settings, file names, conversion reports or email addresses.
+hive-common still redacts secret-looking values. Proser records these security
+events in the audit log:
 
 - `account.create` and `account.identity_link`: a first Oathweave OIDC sign-in
   creates an account or links an existing one to its Oathweave subject.

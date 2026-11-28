@@ -25,7 +25,12 @@ a newer release. The general procedure (back up, switch the checkout and
 - **Database migration:** `20261128000000_audit_export_order` adds the
   nullable `audit_log.xact_id` column and the `idx_audit_log_export` index. It
   is additive; apply it with the usual `migrate deploy` step. Earlier images
-  ignore the column, so a code-only rollback needs no database change.
+  ignore the column, so a code-only rollback needs no database change. The
+  index is built with a plain `CREATE INDEX`, not `CONCURRENTLY` (migrations
+  run in a transaction), so writes to `audit_log` wait while it builds. The
+  audit log is small (one row per security or import operation), so this takes
+  well under a second on typical installations; on a very large log, apply the
+  migration while the stack is stopped, as step 4 already does.
 - **Optional audit export:** to let Cindertrace collect Proser's audit log, set
   `OATHWEAVE_ISSUER`, `OATHWEAVE_JWKS_URL` (and `OATHWEAVE_NATIVE_ISSUERS` when
   Oathweave signs service tokens with its native issuer) in `.env.compose` and

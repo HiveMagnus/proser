@@ -12,9 +12,10 @@ are in the [Compose guide](docs/COMPOSE.md#upgrades-and-recovery).
   `GET /api/v1/audit/export`, the suite pattern Cindertrace's collector pulls.
   Only Oathweave service tokens for the `proser` audience holding
   `proser:audit:read` may read it, verified with `@hivemagnus/hive-common`
-  `/oathweave`; records and cursors use hive-common `/audit`. Records carry IDs,
-  hashes, counts and flags, never manuscript text, titles, names or email
-  addresses. Pages follow the writing transaction, so a row from a long
+  `/oathweave`; records and cursors use hive-common `/audit`. Record details
+  are an allow-list of IDs, hashes, status tokens, counts, flags and
+  timestamps with a checked shape per key; manuscript text, titles, names,
+  prompts, image settings, file names and email addresses are never exported. Pages follow the writing transaction, so a row from a long
   transaction is never skipped. The export is off until `OATHWEAVE_ISSUER` and
   `OATHWEAVE_JWKS_URL` are set. See
   [the audit export guide](docs/CINDERTRACE_AUDIT_EXPORT.md).

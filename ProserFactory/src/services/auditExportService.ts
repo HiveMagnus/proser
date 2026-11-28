@@ -10,8 +10,10 @@
  * transaction committed after a higher one was exported. A long transaction
  * delays the export; it never makes it skip a row.
  *
- * Content. Records carry IDs, hashes, counts and flags only. Titles, codex
- * names, prose, summaries, prompts and conversion reports stay in Proser.
+ * Content. Records carry allow-listed IDs, hashes, status tokens, counts,
+ * flags and timestamps only (`SAFE_DETAILS`). Titles, codex names, prose,
+ * summaries, prompts, image settings, file names and conversion reports stay
+ * in Proser.
  */
 import {
   auditAction,
@@ -42,15 +44,54 @@ export interface AuditExportRow {
   accountName: string | null;
 }
 
-/** Metadata keys that can hold manuscript content, names or bulky reports. */
-const CONTENT_KEYS = [
-  'title', 'entryName', 'entryDescription', 'name', 'prose', 'text', 'content', 'summary', 'outline',
-  'prompt', 'instruction', 'instructions', 'feedback', 'comment', 'message', 'quote', 'excerpt',
-  'losses', 'counts', 'report', 'receipt', 'request', 'payload', 'input', 'result', 'retained',
-  'source', 'manifest', 'mapping', 'frontmatter', 'attributes', 'email', 'username', 'avatarUrl',
-  // Moved into the record's actor rather than repeated in details.
-  'authenticatedActor',
-];
+/** How an exported detail value must look. Anything else is dropped. */
+type DetailKind = 'id' | 'hash' | 'token' | 'flag' | 'count' | 'date';
+const DETAIL_PATTERNS: Record<'id' | 'hash' | 'token' | 'date', RegExp> = {
+  id: /^[A-Za-z0-9][A-Za-z0-9_.:@-]{0,127}$/,
+  hash: /^[a-f0-9]{64}$/,
+  token: /^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$/,
+  date: /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-]\d{2}:\d{2})$/,
+};
+const kinds = (kind: DetailKind, keys: string[]) => keys.map((key) => [key, kind] as const);
+
+/**
+ * The only metadata keys a record may carry, and the shape of each value:
+ * identifiers, hashes, short status tokens, flags, counts and timestamps.
+ * Unknown keys, nested objects, arrays and free text are never exported, so
+ * titles, codex names, prose, prompts, image settings, file names and
+ * conversion reports stay in Proser even when a future row stores them.
+ */
+const SAFE_DETAILS = new Map<string, DetailKind>([
+  ...kinds('id', ['operationId', 'previewId', 'originalId', 'proposalId', 'reviewId', 'artifactId', 'changeId', 'legacyRevisionId', 'documentRevisionId', 'revisionId', 'sourceRevisionId', 'sourceBookRevisionId', 'outputRevisionId', 'restoredRevisionId', 'resultRevisionId', 'workflowRunId', 'assetId', 'sceneId', 'chapterId', 'editorialProfileId', 'editorialPreferenceId', 'editorialProposalId', 'evaluationRunId', 'profileId']),
+  ...kinds('hash', ['originalSha256', 'reportHash', 'consentReportHash', 'resultHash', 'retainedResultHash', 'requestHash', 'archiveSha256', 'sha256', 'sourceHash']),
+  ...kinds('token', ['status', 'priorStatus', 'previousStatus', 'priorErrorCode', 'errorCode', 'outcome', 'decision', 'resolution', 'type', 'kind', 'entryType', 'workflowType', 'passPack', 'autonomy', 'evidenceType', 'suiteKey']),
+  ...kinds('flag', ['aiDisabled', 'providerStarted', 'knownResult', 'completeDocument', 'separateFromLinkedUsername', 'changed']),
+  ...kinds('count', ['byteLength']),
+  ...kinds('date', ['revokedBefore', 'priorCompletedAt']),
+]);
+/** Operations whose rows also hold sensitive fields: only these keys leave. */
+const ACTION_DETAILS: Record<string, string[]> = {
+  // Stores the asset's old and new image settings, including its prompt.
+  'backfill-selected-artwork-registration': ['assetId', 'changed', 'sha256', 'byteLength'],
+  // Stores the archive's source names, counts and conversion losses.
+  'import-book-archive': ['operationId', 'archiveSha256'],
+};
+
+/** The allow-listed scalar details of one stored row. */
+export function safeAuditDetails(metadata: unknown, operation: string | undefined): Record<string, string | number | boolean> {
+  if (!metadata || typeof metadata !== 'object' || Array.isArray(metadata)) return {};
+  const allowed = operation && ACTION_DETAILS[operation] ? new Set(ACTION_DETAILS[operation]) : null;
+  const kept: Record<string, string | number | boolean> = {};
+  for (const [key, value] of Object.entries(metadata as Record<string, unknown>)) {
+    const kind = SAFE_DETAILS.get(key);
+    if (!kind || allowed && !allowed.has(key)) continue;
+    if (kind === 'flag') { if (typeof value === 'boolean') kept[key] = value; continue; }
+    if (kind === 'count') { if (Number.isSafeInteger(value) && (value as number) >= 0) kept[key] = value as number; continue; }
+    if (kind === 'id' && Number.isSafeInteger(value)) { kept[key] = value as number; continue; }
+    if (typeof value === 'string' && DETAIL_PATTERNS[kind].test(value)) kept[key] = value;
+  }
+  return kept;
+}
 
 /** Stored operation names with a clearer suite action. Others keep their own name. */
 const KNOWN_ACTIONS: Record<string, string> = {
@@ -97,9 +138,8 @@ export function auditExportRecord(row: AuditExportRow): HiveAuditRecord | undefi
     storedAction: row.action.slice(0, 64),
     ...(operation ? { operation } : {}),
     ...(actor.type !== 'user' ? { accountId: (row.accountId ?? `user:${row.userId}`).slice(0, 256) } : {}),
-    ...auditDetails(row.metadata, { dropKeys: CONTENT_KEYS, maxString: 256, maxBytes: 3584 }),
+    ...auditDetails(safeAuditDetails(row.metadata, operation), { maxString: 256, maxBytes: 3584 }),
   };
-  delete details.action; delete details.command;
   return {
     id: auditRecordId(AUDIT_EXPORT_PRODUCT, row.id),
     product: AUDIT_EXPORT_PRODUCT,
