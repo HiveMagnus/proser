@@ -566,6 +566,24 @@ Add `?format=markdown` or `?format=plain-text` to the original upload for a
 single Markdown or plain-text manuscript; the same preview and commit endpoints
 then map its chapter headings, part headings and scene-break lines, and the
 report (`codec: proser-plain-manuscript`) lists what the conversion changes.
+`?format=rtf` and `?format=odt` take an RTF or OpenDocument text file (heading
+styles or chapter lines start chapters; bold, italic, underline and
+strikethrough are kept), `?format=scrivener` a ZIP of a Scrivener 2 or 3
+`.scriv` project (the Draft binder becomes parts, chapters and scenes), and
+`?format=manuscript-files` a ZIP of Markdown and text files (one or more
+chapters per file, natural name order, top-level folders as parts). Their
+reports use `codec: proser-rich-manuscript` (RTF, OpenDocument, Scrivener) or
+`proser-plain-manuscript` (files), add `structure` (`headings`,
+`chapter-lines`, `none`, `binder` or `files`) and list every omitted item, for
+example footnotes, pictures or items excluded from compile, with a count. The
+parsers read only bounded, named ZIP entries (no path is ever written, and
+traversal names, encrypted entries and expansion beyond 200:1 are refused),
+reject XML document types and entities, and never fetch links or load
+embedded objects.
+Conversion work is bounded while parsing (32 million characters per import,
+one million characters and 20,000 runs per paragraph, 10,000 Scrivener
+documents, duplicate Scrivener document keys refused); beyond these the
+preview fails with `422 DOCUMENT_IMPORT_TOO_LARGE`.
 
 `GET /api/books/:bookId/import-originals` lists the book's originals with their
 preview count, whether a committed import came from each one, and storage use

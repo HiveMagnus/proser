@@ -14,7 +14,7 @@ title; the genre and summary are optional and can be changed later with
 - **Story Bible** keeps characters, places and other notes about the world.
 - **Plot Studio** tracks plot threads across the book.
 - **Manuscript** is where you write.
-- **Publish** exports the book and imports Word manuscripts.
+- **Publish** exports the book and imports Word, RTF, OpenDocument, Scrivener, Markdown and text manuscripts.
 
 On a phone, Proser opens the mobile view. **Quick Draft** there starts a new
 scene (or a new book) from a short summary, and you can carry on at a desk later.
@@ -72,16 +72,37 @@ until you tick the confirmation and choose **Commit reviewed import**. The
 original file is kept with the book, so you can download it again from the
 preview.
 
-## Import a Markdown or text manuscript
+## Import a manuscript from another writing app
 
-Go to **Publish**, find **Import a Markdown or text manuscript** and choose a
-`.md` or `.txt` file. Proser starts a new chapter at each chapter heading: a
-Markdown heading such as `## Chapter 1`, or a line on its own such as
-`Chapter One`, `Chapter 3: The Storm`, `Prologue` or `Epilogue` in a text file.
-`Part One` headings start new parts, and a line of `***` or `* * *` starts a new
-scene. Check the chapter list and the conversion notes in the preview, then tick
-the confirmation and choose **Commit reviewed import**. The original file is
-kept with the book.
+Go to **Publish**, find **Import a manuscript** and choose **Choose manuscript
+files**. You can choose:
+
+- One Markdown (`.md`) or text (`.txt`) file. Proser starts a new chapter at
+  each chapter heading: a Markdown heading such as `## Chapter 1`, or a line on
+  its own such as `Chapter One`, `Chapter 3: The Storm`, `Prologue` or
+  `Epilogue` in a text file.
+- Several Markdown or text files at once, or a `.zip` of them. Each file
+  without chapter headings becomes one chapter named after the file
+  (`01 - The Gate.md` becomes "The Gate"), in name order with numbers in
+  order (`2` before `10`). Folders in a `.zip` become parts.
+- An RTF (`.rtf`) or OpenDocument text (`.odt`) file, for example from
+  LibreOffice, Pages or TextEdit. Heading styles (Heading 1, Heading 2) start
+  parts and chapters; without them, lines such as `Chapter One` do. Bold,
+  italic, underline and strikethrough are kept; fonts and page layout are not.
+  For layout, use the Word (`.docx`) import instead.
+- A Scrivener project. Zip the whole `.scriv` folder (on a Mac, right-click it
+  and choose **Compress**) and choose the `.zip`, or choose the `.scriv` folder
+  itself under **Or choose a Scrivener project folder**. Proser imports the
+  Draft (Manuscript) folder in binder order: a folder of folders is a part,
+  each other folder or document at the top is a chapter, and the documents in
+  it are its scenes. Synopses become scene summaries. Items you excluded from
+  compile, research and trash are left out.
+
+`Part One` headings start new parts, and a line of `***`, `* * *` or `#` starts
+a new scene. Check the chapter list and the conversion notes in the preview,
+then tick the confirmation and choose **Commit reviewed import**. Nothing is
+added until you do. The original file is kept with the book, and you can
+download it again from the preview.
 
 ## Move a book to another installation
 

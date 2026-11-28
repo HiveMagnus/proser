@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ScrivenerProject Template="NO" Version="2.0" Identifier="0F4C4B8E-2D55-4C59-9E3A-6B1A1F0B6C01" Creator="SCRMAC-3.3.6-17128" Device="Example" Modified="2026-11-01 10:00:00 +0000" ModID="11111111-2222-3333-4444-555555555555">
+    <Binder>
+        <BinderItem UUID="00000000-0000-4000-8000-000000000001" Type="DraftFolder" Created="2026-10-01 10:00:00 +0000" Modified="2026-11-01 10:00:00 +0000">
+            <Title>Manuscript</Title>
+            <MetaData>
+                <IncludeInCompile>Yes</IncludeInCompile>
+            </MetaData>
+            <Children>
+                <BinderItem UUID="00000000-0000-4000-8000-000000000002" Type="Text" Created="2026-10-01 10:00:00 +0000" Modified="2026-11-01 10:00:00 +0000">
+                    <Title>Prologue</Title>
+                    <MetaData>
+                        <IncludeInCompile>Yes</IncludeInCompile>
+                    </MetaData>
+                </BinderItem>
+                <BinderItem UUID="00000000-0000-4000-8000-000000000003" Type="Folder" Created="2026-10-01 10:00:00 +0000" Modified="2026-11-01 10:00:00 +0000">
+                    <Title>Part One: The Coast</Title>
+                    <MetaData>
+                        <IncludeInCompile>Yes</IncludeInCompile>
+                    </MetaData>
+                    <Children>
+                        <BinderItem UUID="00000000-0000-4000-8000-000000000004" Type="Folder" Created="2026-10-01 10:00:00 +0000" Modified="2026-11-01 10:00:00 +0000">
+                            <Title>Chapter 1: Arrival</Title>
+                            <MetaData>
+                                <IncludeInCompile>Yes</IncludeInCompile>
+                            </MetaData>
+                            <Children>
+                                <BinderItem UUID="00000000-0000-4000-8000-000000000005" Type="Text" Created="2026-10-01 10:00:00 +0000" Modified="2026-11-01 10:00:00 +0000">
+                                    <Title>Train</Title>
+                                    <MetaData>
+                                        <IncludeInCompile>Yes</IncludeInCompile>
+                                    </MetaData>
+                                    <TextSettings>
+                                        <TextSelection>0,0</TextSelection>
+                                    </TextSettings>
+                                </BinderItem>
+                                <BinderItem UUID="00000000-0000-4000-8000-000000000006" Type="Text" Created="2026-10-01 10:00:00 +0000" Modified="2026-11-01 10:00:00 +0000">
+                                    <Title>Notes to self</Title>
+                                    <MetaData>
+                                        <IncludeInCompile>No</IncludeInCompile>
+                                    </MetaData>
+                                </BinderItem>
+                                <BinderItem UUID="00000000-0000-4000-8000-000000000007" Type="Text" Created="2026-10-01 10:00:00 +0000" Modified="2026-11-01 10:00:00 +0000">
+                                    <Title>Platform</Title>
+                                    <MetaData>
+                                        <IncludeInCompile>Yes</IncludeInCompile>
+                                    </MetaData>
+                                </BinderItem>
+                            </Children>
+                        </BinderItem>
+                        <BinderItem UUID="00000000-0000-4000-8000-000000000008" Type="Folder" Created="2026-10-01 10:00:00 +0000" Modified="2026-11-01 10:00:00 +0000">
+                            <Title>Chapter 2</Title>
+                            <MetaData>
+                                <IncludeInCompile>Yes</IncludeInCompile>
+                            </MetaData>
+                            <Children>
+                                <BinderItem UUID="00000000-0000-4000-8000-000000000009" Type="Folder" Created="2026-10-01 10:00:00 +0000" Modified="2026-11-01 10:00:00 +0000">
+                                    <Title>Flashback</Title>
+                                    <MetaData>
+                                        <IncludeInCompile>Yes</IncludeInCompile>
+                                    </MetaData>
+                                    <Children>
+                                        <BinderItem UUID="00000000-0000-4000-8000-00000000000a" Type="Text" Created="2026-10-01 10:00:00 +0000" Modified="2026-11-01 10:00:00 +0000">
+                                            <Title>The Old House</Title>
+                                            <MetaData>
+                                                <IncludeInCompile>Yes</IncludeInCompile>
+                                            </MetaData>
+                                        </BinderItem>
+                                    </Children>
+                                </BinderItem>
+                                <BinderItem UUID="00000000-0000-4000-8000-00000000000b" Type="Image" Created="2026-10-01 10:00:00 +0000" Modified="2026-11-01 10:00:00 +0000">
+                                    <Title>Kettle map</Title>
+                                    <MetaData>
+                                        <IncludeInCompile>Yes</IncludeInCompile>
+                                    </MetaData>
+                                </BinderItem>
+                            </Children>
+                        </BinderItem>
+                    </Children>
+                </BinderItem>
+                <BinderItem UUID="00000000-0000-4000-8000-00000000000c" Type="Text" Created="2026-10-01 10:00:00 +0000" Modified="2026-11-01 10:00:00 +0000">
+                    <Title>Epilogue</Title>
+                    <MetaData>
+                        <IncludeInCompile>Yes</IncludeInCompile>
+                    </MetaData>
+                </BinderItem>
+            </Children>
+        </BinderItem>
+        <BinderItem UUID="00000000-0000-4000-8000-00000000000d" Type="ResearchFolder" Created="2026-10-01 10:00:00 +0000" Modified="2026-11-01 10:00:00 +0000">
+            <Title>Research</Title>
+            <Children>
+                <BinderItem UUID="00000000-0000-4000-8000-00000000000e" Type="Text" Created="2026-10-01 10:00:00 +0000" Modified="2026-11-01 10:00:00 +0000">
+                    <Title>Tide tables</Title>
+                </BinderItem>
+            </Children>
+        </BinderItem>
+        <BinderItem UUID="00000000-0000-4000-8000-00000000000f" Type="TrashFolder" Created="2026-10-01 10:00:00 +0000" Modified="2026-11-01 10:00:00 +0000">
+            <Title>Trash</Title>
+        </BinderItem>
+    </Binder>
+    <Collections>
+        <Collection ID="1" Type="Binder" Color="0.5 0.5 0.5">
+            <Title>Binder</Title>
+        </Collection>
+    </Collections>
+</ScrivenerProject>

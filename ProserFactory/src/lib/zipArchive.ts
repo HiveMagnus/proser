@@ -41,6 +41,9 @@ export interface ZipReadLimits {
   maxEntries: number;
   maxEntryBytes: number;
   maxTotalBytes: number;
+  /** Read only matching entries. Others are name-checked and counted, never
+   * decompressed, so research files or images cannot exhaust memory. */
+  include?: (name: string) => boolean;
 }
 
 /** Read a bounded ZIP into memory. Rejects unsafe or duplicate names,
@@ -69,9 +72,9 @@ export function readZipBuffer(bytes: Buffer, limits: ZipReadLimits): Promise<Map
         if (++count > limits.maxEntries) return fail(new Error(`ZIP entry count exceeds ${limits.maxEntries}.`));
         const name = entry.fileName;
         if (!name || /[\\\0]/.test(name) || name.startsWith('/') || /^[A-Za-z]:/.test(name) || name.split('/').some((part) => part === '..' || part === '.' || part === '') && !name.endsWith('/') || files.has(name)) return fail(new Error('Unsafe or duplicate ZIP entry name.'));
+        if (name.endsWith('/') || limits.include && !limits.include(name)) { zip.readEntry(); return; }
         if (entry.generalPurposeBitFlag & 1) return fail(new Error('Encrypted ZIP entries are unsupported.'));
         if (entry.uncompressedSize > limits.maxEntryBytes || entry.uncompressedSize > Math.max(1, entry.compressedSize) * 200) return fail(new Error('ZIP decompression limit exceeded.'));
-        if (name.endsWith('/')) { zip.readEntry(); return; }
         zip.openReadStream(entry, (streamError, stream) => {
           if (streamError || !stream) return fail(streamError);
           const chunks: Buffer[] = [];

@@ -35,6 +35,10 @@ function originalDownloadType(format: string) {
   if (format === 'docx') return { contentType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', extension: 'docx' };
   if (format === 'markdown') return { contentType: 'text/markdown', extension: 'md' };
   if (format === 'plain-text') return { contentType: 'text/plain', extension: 'txt' };
+  if (format === 'odt') return { contentType: 'application/vnd.oasis.opendocument.text', extension: 'odt' };
+  if (format === 'rtf') return { contentType: 'application/rtf', extension: 'rtf' };
+  if (format === 'scrivener') return { contentType: 'application/zip', extension: 'scriv.zip' };
+  if (format === 'manuscript-files') return { contentType: 'application/zip', extension: 'zip' };
   return { contentType: 'application/json', extension: 'json' };
 }
 import { importCommitSchema, importPreviewSchema, requireImportCommitPreconditions } from '@/documents/importValidation';

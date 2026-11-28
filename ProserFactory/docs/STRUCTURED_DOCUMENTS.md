@@ -63,7 +63,15 @@ Factory exposes original upload/download, preview and commit endpoints under
 `application/octet-stream` and a UUID path, with a 32 MiB limit; binary download
 checks size and checksum and remains authenticated through Author's relative
 proxy. These endpoints support the explicit legacy bundle, single Markdown or
-plain-text manuscripts (`?format=markdown|plain-text` on upload) and bounded DOCX conversion.
+plain-text manuscripts (`?format=markdown|plain-text` on upload), RTF and
+OpenDocument text (`?format=rtf|odt`), zipped Scrivener projects
+(`?format=scrivener`), ZIPs of Markdown and text files
+(`?format=manuscript-files`) and bounded DOCX conversion. The RTF, ODT and
+Scrivener parsers in `src/lib/importers/` are owned code with no new
+dependencies: RTF is tokenized with group-depth and paragraph bounds, ODT and
+`.scrivx` XML go through `saxes` with document types refused, and ZIP entries
+are read through `readZipBuffer` with an include filter, so research files,
+pictures and snapshots are never decompressed.
 DOCX previews retain namespaced paragraph/character style definitions and display
 labels, complete supported bodies and owned header/footer documents. Import graph
 attestation compares them with the retained conversion and preserves existing

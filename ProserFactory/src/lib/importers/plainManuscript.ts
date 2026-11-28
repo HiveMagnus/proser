@@ -25,14 +25,14 @@ const HEADING_TEXT_LIMIT = 500;
 const fence = /^\s{0,3}(```|~~~)/;
 const atxHeading = /^\s{0,3}(#{1,6})[ \t]+(.+?)(?:[ \t]+#+)?[ \t]*$/;
 const markdownSceneBreak = /^\s{0,3}(?:(?:\*[ \t]*){3,}|(?:-[ \t]*){3,}|(?:_[ \t]*){3,}|#)[ \t]*$/;
-const textSceneBreak = /^\s*(?:(?:\*[ \t]*){3,}|(?:-[ \t]*){3,}|(?:_[ \t]*){3,}|(?:~[ \t]*){1,3}|#|§)[ \t]*$/;
+export const textSceneBreak = /^\s*(?:(?:\*[ \t]*){3,}|(?:-[ \t]*){3,}|(?:_[ \t]*){3,}|(?:~[ \t]*){1,3}|#|§)[ \t]*$/;
 const numberWord = 'one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred';
 const ordinal = `(?:\\d+|(?=[ivxlcdm])m{0,3}(?:cm|cd|d?c{0,3})(?:xc|xl|l?x{0,3})(?:ix|iv|v?i{0,3})|(?:${numberWord})(?:[\\s-]+(?:and[\\s-]+)?(?:${numberWord}))*)`;
 // The number may stand alone, take a separated title ("Chapter 3: The Storm")
 // or a title without sentence punctuation ("Chapter Three The Storm").
 const numbered = (words: string) => new RegExp(`^(?:${words})\\s+${ordinal}(?:\\s*[:.\\u2013\\u2014-]\\s*.*|\\s+.*[^.!?,;]|)$`, 'i');
-const partHeading = numbered('part|book|act|volume');
-const textChapterHeading = new RegExp(`${numbered('chapter|ch\\.').source}|^(?:prologue|epilogue|interlude|afterword|foreword|preface|introduction)(?:\\s*[:.\\u2013\\u2014-]\\s*.*)?$`, 'i');
+export const partHeading = numbered('part|book|act|volume');
+export const textChapterHeading = new RegExp(`${numbered('chapter|ch\\.').source}|^(?:prologue|epilogue|interlude|afterword|foreword|preface|introduction)(?:\\s*[:.\\u2013\\u2014-]\\s*.*)?$`, 'i');
 
 /** Read UTF-8, falling back to Windows-1252 for files saved by older word
  * processors. A byte order mark is not part of the manuscript. */

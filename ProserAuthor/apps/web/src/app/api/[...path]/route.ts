@@ -20,6 +20,8 @@ const PUBLICATION_MEDIA_TYPES = new Set([
   'application/epub+zip',
   'application/json',
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  'application/vnd.oasis.opendocument.text',
+  'application/rtf',
   'image/jpeg',
   'image/png',
   'text/html',
@@ -31,6 +33,9 @@ const ORIGINAL_EXTENSIONS: Record<string, string> = {
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document': 'docx',
   'text/markdown': 'md',
   'text/plain': 'txt',
+  'application/vnd.oasis.opendocument.text': 'odt',
+  'application/rtf': 'rtf',
+  'application/zip': 'zip',
 };
 
 const REQUEST_HEADERS_TO_STRIP = new Set([

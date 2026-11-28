@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0" xmlns:draw="urn:oasis:names:tc:opendocument:xmlns:drawing:1.0" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:svg="urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0" office:version="1.3">
+ <office:automatic-styles>
+  <style:style style:name="P1" style:family="paragraph" style:parent-style-name="Text_20_body"><style:text-properties fo:font-weight="bold"/></style:style>
+  <style:style style:name="T1" style:family="text"><style:text-properties fo:font-style="italic"/></style:style>
+  <style:style style:name="T2" style:family="text"><style:text-properties style:text-underline-style="solid" style:text-underline-width="auto"/></style:style>
+  <style:style style:name="T3" style:family="text"><style:text-properties style:text-line-through-style="solid"/></style:style>
+ </office:automatic-styles>
+ <office:body>
+  <office:text>
+   <text:sequence-decls>
+    <text:sequence-decl text:display-outline-level="0" text:name="Illustration"/>
+   </text:sequence-decls>
+   <text:p text:style-name="Title">The Glass Orchard</text:p>
+   <text:table-of-content text:protected="true" text:name="Table of Contents1"><text:index-body><text:p text:style-name="Contents_20_1">Chapter One<text:tab/>1</text:p></text:index-body></text:table-of-content>
+   <text:h text:style-name="Heading_20_1" text:outline-level="1">Part One</text:h>
+   <text:h text:style-name="Heading_20_2" text:outline-level="2">Chapter One</text:h>
+   <text:p text:style-name="Text_20_body">She ran <text:span text:style-name="T1">fast</text:span>,<text:s text:c="2"/>faster<text:note text:id="ftn1" text:note-class="footnote"><text:note-citation>1</text:note-citation><text:note-body><text:p text:style-name="Footnote">A note.</text:p></text:note-body></text:note> than
+    <text:span text:style-name="Emphasis">ever</text:span>.<office:annotation><dc:creator>Editor</dc:creator><text:p>Cut this?</text:p></office:annotation></text:p>
+   <text:p text:style-name="P1">Bold paragraph<text:line-break/>second line</text:p>
+   <text:p text:style-name="Text_20_body"/>
+   <text:p text:style-name="Text_20_body">* * *</text:p>
+   <text:list text:style-name="L1"><text:list-item><text:p text:style-name="Text_20_body">Item one</text:p></text:list-item></text:list>
+   <text:p text:style-name="Text_20_body"><draw:frame draw:name="Image1" svg:width="2cm" svg:height="2cm"><draw:image xlink:href="Pictures/orchard.png" xlink:type="simple"/></draw:frame>After the picture, <text:a xlink:type="simple" xlink:href="https://example.com/">a link</text:a> and <text:span text:style-name="T2">under</text:span> <text:span text:style-name="T3">struck</text:span>.</text:p>
+   <table:table table:name="Table1"><table:table-column/><table:table-row><table:table-cell office:value-type="string"><text:p>Cell text</text:p></table:table-cell></table:table-row></table:table>
+   <text:h text:style-name="Heading_20_2" text:outline-level="2">Chapter Two</text:h>
+   <text:p text:style-name="Text_20_body">Entities &amp; &#x2014; done.</text:p>
+   <text:h text:style-name="Heading_20_1" text:outline-level="1">Part Two</text:h>
+   <text:h text:style-name="Heading_20_2" text:outline-level="2">Chapter Three</text:h>
+   <text:p text:style-name="Text_20_body">The end.</text:p>
+  </office:text>
+ </office:body>
+</office:document-content>

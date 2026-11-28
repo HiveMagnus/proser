@@ -299,7 +299,7 @@ describe('Factory-driven publication workspace', () => {
     render(<PublishPage />);
     await screen.findByRole('button', { name: 'Create export' });
     const file = new File(['## Chapter One'], 'novel.md');
-    fireEvent.change(screen.getByLabelText('Choose .md or .txt file'), {
+    fireEvent.change(screen.getByLabelText('Choose manuscript files'), {
       target: { files: [file] },
     });
     await screen.findByText('Scene-break lines are not kept. (1)');
@@ -325,6 +325,68 @@ describe('Factory-driven publication workspace', () => {
       ),
     );
     expect(await screen.findByRole('button', { name: 'Import committed' })).toBeDisabled();
+  });
+  it('sends several chosen manuscript files as one import and lists skipped files', async () => {
+    vi.mocked(previewTextManuscript).mockResolvedValue({
+      id: 'files-preview',
+      originalId: 'files-original',
+      sourceBookRevisionId: 'saved-revision',
+      reportHash: 'files-report',
+      report: {
+        schemaVersion: 1,
+        codec: 'proser-plain-manuscript',
+        codecVersion: '1.0.0',
+        format: 'manuscript-files',
+        originalId: 'files-original',
+        originalSha256: 'hash',
+        sourceBookRevisionId: 'saved-revision',
+        strategy: 'append-new-identities',
+        convertedSha256: 'hash',
+        title: 'Novel',
+        byline: null,
+        actCount: 1,
+        chapterCount: 2,
+        sceneCount: 2,
+        wordCount: 2,
+        codexCount: 0,
+        encoding: 'utf-8',
+        paragraphMode: 'blank-line',
+        structure: 'files',
+        fileNames: ['1 One.md', '2 Two.txt', 'empty.md'],
+        losses: [
+          {
+            code: 'EMPTY_FILES_SKIPPED',
+            message: 'These files contain no text and are skipped.',
+            fileNames: ['empty.md'],
+          },
+        ],
+      },
+      mapping: {
+        acts: [
+          {
+            title: 'Imported Manuscript',
+            chapters: [
+              { title: 'One', scenes: [{}] },
+              { title: 'Two', scenes: [{}] },
+            ],
+          },
+        ],
+      },
+    });
+    render(<PublishPage />);
+    await screen.findByRole('button', { name: 'Create export' });
+    const files = [new File(['One'], '1 One.md'), new File(['Two'], '2 Two.txt')];
+    fireEvent.change(screen.getByLabelText('Choose manuscript files'), { target: { files } });
+    await screen.findByText('These files contain no text and are skipped.: empty.md');
+    expect(previewTextManuscript).toHaveBeenCalledWith(
+      '42',
+      files,
+      'saved-revision',
+      expect.any(AbortSignal),
+    );
+    expect(screen.getByLabelText('Or choose a Scrivener project folder (.scriv)')).toHaveAttribute(
+      'webkitdirectory',
+    );
   });
   it('clears publication and preview state on authenticated account changes', async () => {
     const view = render(<PublishPage />);

@@ -8,6 +8,7 @@ import type {
   DocumentTextImportPreview,
   DocumentTextImportCommitRequest,
 } from '@hivemagnus/proser-contracts';
+import { createStoredZip, zipEntryNames } from './stored-zip';
 async function request<T>(url: string, options: RequestInit = {}): Promise<T> {
   const timeout = AbortSignal.timeout(30_000);
   const response = await fetch(url, {
@@ -124,27 +125,91 @@ export const commitDocx = (
     }),
     signal,
   });
-/** The text format a manuscript file is imported as, by its extension. */
-export function textImportFormat(file: File): DocumentTextImportFormat | null {
+/** The format a single manuscript file is imported as, by its extension.
+ * A .zip is a Scrivener project when it names a .scrivx binder file, and
+ * otherwise a set of Markdown or text files. */
+export function textImportFormat(file: File): DocumentTextImportFormat | 'zip' | null {
   const name = file.name.toLowerCase();
   if (/\.(md|markdown|mdown|mkd)$/.test(name)) return 'markdown';
   if (/\.(txt|text)$/.test(name)) return 'plain-text';
+  if (name.endsWith('.rtf')) return 'rtf';
+  if (name.endsWith('.odt')) return 'odt';
+  if (name.endsWith('.scriv.zip')) return 'scrivener';
+  if (name.endsWith('.zip')) return 'zip';
   return null;
+}
+const MANUSCRIPT_MAX_BYTES = 32 * 1024 * 1024;
+const readBytes = async (file: File) => new Uint8Array(await file.arrayBuffer());
+/** A ZIP is a Scrivener project when its central directory names a .scrivx
+ * binder file (outside macOS resource-fork folders). */
+const namesScrivenerBinder = (bytes: Uint8Array) =>
+  (zipEntryNames(bytes) ?? []).some(
+    (name) => /\.scrivx$/i.test(name) && !name.startsWith('__MACOSX/'),
+  );
+/** The files of a chosen Scrivener project folder that Factory reads: the
+ * binder and each document's text and synopsis. */
+const SCRIVENER_FILE =
+  /(?:\.scrivx$|\/Files\/Data\/[^/]+\/(?:content\.rtf|synopsis\.txt)$|\/Files\/Docs\/\d+(?:\.rtf|_synopsis\.txt)$)/i;
+const relativePath = (file: File) =>
+  (file as File & { webkitRelativePath?: string }).webkitRelativePath || file.name;
+
+/** The original to preserve for the chosen files: one file as it is, several
+ * Markdown or text files as one stored ZIP, or the needed files of a chosen
+ * Scrivener project folder as a stored ZIP. */
+export async function manuscriptOriginal(
+  files: File[],
+): Promise<{ format: DocumentTextImportFormat; body: Blob }> {
+  if (!files.length) throw new Error('Choose a manuscript file.');
+  const scrivener = files.filter((file) => /\.scriv\//i.test(relativePath(file)));
+  if (scrivener.length) {
+    const needed = scrivener.filter((file) => SCRIVENER_FILE.test(relativePath(file)));
+    if (!needed.some((file) => /\.scrivx$/i.test(file.name)))
+      throw new Error('The chosen folder is not a Scrivener project (.scriv).');
+    const entries = await Promise.all(
+      needed.map(async (file) => ({ name: relativePath(file), bytes: await readBytes(file) })),
+    );
+    return { format: 'scrivener', body: new Blob([createStoredZip(entries) as BlobPart]) };
+  }
+  const [single] = files;
+  if (single && files.length === 1) {
+    const format = textImportFormat(single);
+    if (!format)
+      throw new Error(
+        'Choose a Markdown (.md), text (.txt), RTF (.rtf), OpenDocument (.odt) or ZIP file.',
+      );
+    if (format !== 'zip') return { format, body: single };
+    const bytes = await readBytes(single);
+    return {
+      format: namesScrivenerBinder(bytes) ? 'scrivener' : 'manuscript-files',
+      body: single,
+    };
+  }
+  const unsupported = files.filter((file) => {
+    const format = textImportFormat(file);
+    return format !== 'markdown' && format !== 'plain-text';
+  });
+  if (unsupported.length)
+    throw new Error(
+      `Several files can be imported together only as Markdown or text files. Import ${unsupported[0]?.name} on its own.`,
+    );
+  const entries = await Promise.all(
+    files.map(async (file) => ({ name: relativePath(file), bytes: await readBytes(file) })),
+  );
+  return { format: 'manuscript-files', body: new Blob([createStoredZip(entries) as BlobPart]) };
 }
 export async function previewTextManuscript(
   bookId: string,
-  file: File,
+  files: File | File[],
   revisionId: string,
   signal?: AbortSignal,
 ) {
-  const format = textImportFormat(file);
-  if (!format) throw new Error('Choose a Markdown (.md) or plain-text (.txt) file.');
-  if (!file.size || file.size > 32 * 1024 * 1024)
+  const original = await manuscriptOriginal(Array.isArray(files) ? files : [files]);
+  if (!original.body.size || original.body.size > MANUSCRIPT_MAX_BYTES)
     throw new Error('Manuscript files must contain 1 byte to 32 MiB.');
   const originalId = crypto.randomUUID();
-  await request(`${base(bookId)}/import-originals/${originalId}?format=${format}`, {
+  await request(`${base(bookId)}/import-originals/${originalId}?format=${original.format}`, {
     method: 'POST',
-    body: file,
+    body: original.body,
     headers: { 'Content-Type': 'application/octet-stream' },
     signal,
   });
