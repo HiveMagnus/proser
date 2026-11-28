@@ -65,6 +65,38 @@ describe('Factory API proxy', () => {
     );
     expect(Buffer.from(await response.arrayBuffer()).toString()).toBe('# Novel\r\n');
   });
+  it.each([
+    ['application/vnd.oasis.opendocument.text', 'odt'],
+    ['application/rtf', 'rtf'],
+    ['application/zip', 'zip'],
+  ])('downloads a %s original as .%s', async (contentType, extension) => {
+    authMock.mockResolvedValue({ user: { id: '42', username: 'author', provider: 'iam' } });
+    const bytes = new Uint8Array([0x50, 0x4b, 0x03, 0x04]);
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(
+        new Response(bytes, {
+          headers: {
+            'content-length': String(bytes.byteLength),
+            'content-type': contentType,
+            'x-content-sha256': createHash('sha256').update(bytes).digest('hex'),
+          },
+        }),
+      ),
+    );
+    const { GET } = await import('@/app/api/[...path]/route');
+    const { NextRequest } = await import('next/server');
+    const response = await GET(
+      new NextRequest(
+        'https://author.example/api/books/1/import-originals/00000000-0000-4000-8000-000000000001/content',
+      ),
+    );
+    expect(response.status).toBe(200);
+    expect(response.headers.get('content-type')).toBe(contentType);
+    expect(response.headers.get('content-disposition')).toContain(
+      `filename="00000000-0000-4000-8000-000000000001.${extension}"`,
+    );
+  });
   it('streams revision-bound PDF artifacts with exact SHA and safe Factory filenames beyond the generic ceiling', async () => {
     authMock.mockResolvedValue({ user: { id: '42', username: 'author', provider: 'iam' } });
     const bytes = new Uint8Array(9 * 1024 * 1024).fill(65);

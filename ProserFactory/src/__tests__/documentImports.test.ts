@@ -1,4 +1,7 @@
 import { randomUUID } from 'node:crypto';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import { createZipBuffer } from '@/lib/zipArchive';
 import request from 'supertest';
 import app from '@/index';
 import { databaseService } from '@/lib/database';
@@ -191,7 +194,55 @@ describe('original-preserving append imports', () => {
     const docx = await preserveImportOriginal(userId, bookId, randomUUID(), 'docx', Buffer.from('PK not a manuscript'));
     const latest = await documentService.manifest(userId, bookId);
     await expect(prepareLegacyBundleImport(userId, bookId, { operationId: randomUUID(), originalId: docx.id, expectedRevisionId: latest.revisionId })).rejects.toMatchObject({ code: 'DOCUMENT_IMPORT_INVALID', status: 422 });
-    expect((await auth(request(app).post(`/api/books/${bookId}/import-originals/${randomUUID()}?format=rtf`).set('Content-Type','application/octet-stream').send(Buffer.from('x')))).status).toBe(422);
+    expect((await auth(request(app).post(`/api/books/${bookId}/import-originals/${randomUUID()}?format=pages`).set('Content-Type','application/octet-stream').send(Buffer.from('x')))).status).toBe(422);
+  });
+  test('RTF, OpenDocument, Scrivener and multi-file originals are preserved exactly, previewed with their own report and appended on consent', async () => {
+    const fixtures = join(__dirname, 'fixtures', 'manuscript-imports');
+    const tree = (directory: string, root = directory): Array<{ name: string; content: Buffer }> => readdirSync(directory).sort().flatMap((name) => statSync(join(directory, name)).isDirectory() ? tree(join(directory, name), root) : [{ name: relative(root, join(directory, name)).split('\\').join('/'), content: readFileSync(join(directory, name)) }]);
+    const cases = [
+      { format: 'rtf', bytes: readFileSync(join(fixtures, 'word-heading-styles.rtf')), type: /^application\/rtf/, extension: 'rtf', chapters: ['Chapter One', 'Chapter Two'], codec: 'proser-rich-manuscript', structure: 'headings', firstScene: 'It was a dark and stormy night. \u201CHello,\u201D she said.\n\nCaf\u00E9 au lait\u2014and more.' },
+      { format: 'odt', bytes: await createZipBuffer(tree(join(fixtures, 'glass-orchard.odt.d')).sort((a) => a.name === 'mimetype' ? -1 : 0).map((entry) => ({ ...entry, store: entry.name === 'mimetype' }))), type: /^application\/vnd\.oasis\.opendocument\.text/, extension: 'odt', chapters: ['Chapter One', 'Chapter Two', 'Chapter Three'], codec: 'proser-rich-manuscript', structure: 'headings', firstScene: 'She ran fast,  faster than ever.\n\nBold paragraph\nsecond line' },
+      { format: 'scrivener', bytes: await createZipBuffer(tree(join(fixtures, 'Copper Kettle.scriv')).map((entry) => ({ ...entry, name: `Copper Kettle.scriv/${entry.name}` }))), type: /^application\/zip/, extension: 'scriv.zip', chapters: ['Prologue', 'Chapter 1: Arrival', 'Chapter 2', 'Epilogue'], codec: 'proser-rich-manuscript', structure: 'binder', firstScene: 'The lighthouse had been dark for nine years.\n\nNobody in the valley spoke of it.' },
+      { format: 'manuscript-files', bytes: await createZipBuffer([{ name: '2 Second.txt', content: 'Plain *stars*.' }, { name: '1 First.md', content: 'A **bold** start.' }]), type: /^application\/zip/, extension: 'zip', chapters: ['First', 'Second'], codec: 'proser-plain-manuscript', structure: 'files', firstScene: 'A bold start.' },
+    ];
+    for (const item of cases) {
+      const originalId = randomUUID();
+      const upload = await auth(request(app).post(`/api/books/${bookId}/import-originals/${originalId}?format=${item.format}`).set('Content-Type','application/octet-stream').send(item.bytes));
+      expect(upload.status).toBe(201);
+      const download = await auth(request(app).get(`/api/books/${bookId}/import-originals/${originalId}/content`).buffer(true).parse((response, callback) => { const chunks: Buffer[] = []; response.on('data', (chunk: Buffer) => chunks.push(chunk)); response.on('end', () => callback(null, Buffer.concat(chunks))); }));
+      expect(download.headers['content-type']).toMatch(item.type); expect(download.headers['content-disposition']).toBe(`attachment; filename="original-${originalId}.${item.extension}"`);
+      expect(Buffer.compare(download.body as Buffer, item.bytes)).toBe(0);
+      const head = await documentService.manifest(userId, bookId);
+      const scenesBefore = await db().scene.count({ where: { chapter: { act: { bookId } } } });
+      const previewed = await auth(request(app).post(`/api/books/${bookId}/import-previews`).send({ operationId: randomUUID(), originalId, expectedRevisionId: head.revisionId }));
+      expect(previewed.status).toBe(200);
+      expect(previewed.body.data.report).toMatchObject({ codec: item.codec, format: item.format, structure: item.structure, codexCount: 0, strategy: 'append-new-identities' });
+      expect(previewed.body.data.mapping.acts.flatMap((act: { chapters: Array<{ title: string }> }) => act.chapters.map((chapter) => chapter.title))).toEqual(item.chapters);
+      expect(await db().scene.count({ where: { chapter: { act: { bookId } } } })).toBe(scenesBefore);
+      // Consent binds to the exact report.
+      const wrong = await auth(request(app).post(`/api/books/${bookId}/import-previews/${previewed.body.data.id}/commit`).send(await conditions('0'.repeat(64))));
+      expect(wrong.status).toBe(409);
+      const committed = await auth(request(app).post(`/api/books/${bookId}/import-previews/${previewed.body.data.id}/commit`).send(await conditions(previewed.body.data.reportHash)));
+      expect(committed.status).toBe(200);
+      const first = committed.body.data.result.hierarchy.acts[0].chapters[0].sceneIds[0];
+      expect((await documentService.read(userId, bookId, first)).projection.text).toBe(item.firstScene);
+      expect((await listImportOriginals(userId, bookId)).originals.find((row) => row.id === originalId)).toMatchObject({ format: item.format, committed: true, deletable: false });
+    }
+    // Styled runs survive the round trip into the canonical document.
+    const rtf = await preserveImportOriginal(userId, bookId, randomUUID(), 'rtf', readFileSync(join(fixtures, 'cocoa-textedit.rtf')));
+    const prepared = await prepareLegacyBundleImport(userId, bookId, { operationId: randomUUID(), originalId: rtf.id, expectedRevisionId: (await documentService.manifest(userId, bookId)).revisionId });
+    const appended = await commitLegacyBundleImport(userId, bookId, prepared.id, await conditions(prepared.reportHash));
+    const scene = await documentService.read(userId, bookId, appended.result.hierarchy.acts[0].chapters[0].sceneIds[0]);
+    expect(scene.document.blocks[1]).toMatchObject({ runs: [{ text: 'Italic thoughts', style: { italic: true } }, { text: ' ended.', style: {} }] });
+    // A malformed original stays preserved and fails its preview with a clear error.
+    const broken = await preserveImportOriginal(userId, bookId, randomUUID(), 'odt', Buffer.from('PK\u0003\u0004 broken'));
+    await expect(prepareLegacyBundleImport(userId, bookId, { operationId: randomUUID(), originalId: broken.id, expectedRevisionId: (await documentService.manifest(userId, bookId)).revisionId })).rejects.toMatchObject({ code: 'DOCUMENT_IMPORT_INVALID', status: 422 });
+    expect((await readImportOriginal(userId, bookId, broken.id)).byteLength).toBe(Buffer.from('PK\u0003\u0004 broken').byteLength);
+  });
+  test('a converted scene beyond the scene size fails its preview with a clear error and keeps the original', async () => {
+    const huge = await preserveImportOriginal(userId, bookId, randomUUID(), 'plain-text', Buffer.from(`Chapter 1\n\n${'word '.repeat(600_000)}\n`));
+    await expect(prepareLegacyBundleImport(userId, bookId, { operationId: randomUUID(), originalId: huge.id, expectedRevisionId: (await documentService.manifest(userId, bookId)).revisionId })).rejects.toMatchObject({ code: 'DOCUMENT_IMPORT_TOO_LARGE', status: 422 });
+    expect(await db().documentImportPreview.count({ where: { originalId: huge.id } })).toBe(0);
   });
   test('legacy projection methods refuse activation bypass; backfill verifies existing projection counts', async () => {
     await expect(documentService.legacyWriteScene(userId, bookId, sceneId, { prose: 'Bypass' })).rejects.toMatchObject({ status: 428 });

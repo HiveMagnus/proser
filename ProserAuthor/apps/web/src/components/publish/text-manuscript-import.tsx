@@ -5,9 +5,10 @@ import { Button } from '@/components/ui/button';
 import { getDocumentManifest } from '@/lib/document-api';
 import { commitTextManuscript, previewTextManuscript } from '@/lib/publication-api';
 
-/** Import a Markdown or plain-text manuscript. Factory keeps the exact file,
- * proposes a part/chapter/scene mapping and lists what the conversion changes;
- * nothing is appended until the writer consents to that exact report. */
+/** Import a manuscript: Markdown or text (one file or several), RTF,
+ * OpenDocument text or a Scrivener project. Factory keeps the exact original,
+ * proposes a part/chapter/scene mapping and lists what the conversion
+ * changes; nothing is appended until the writer consents to that report. */
 export function TextManuscriptImport({
   bookId,
   disabled,
@@ -36,11 +37,16 @@ export function TextManuscriptImport({
       if (!signal.aborted) setBusy(false);
     }
   }
-  const upload = (file: File) =>
+  const upload = (files: File[]) =>
     action(async () => {
       const head = await getDocumentManifest(bookId, signal);
       if (!head.scopes) throw new Error('Complete document scopes are required for import.');
-      const value = await previewTextManuscript(bookId, file, head.revisionId, signal);
+      const value = await previewTextManuscript(
+        bookId,
+        files.length === 1 && files[0] ? files[0] : files,
+        head.revisionId,
+        signal,
+      );
       setPreview(value);
       setScopes({
         structure: head.scopes.structure.revisionId,
@@ -56,22 +62,40 @@ export function TextManuscriptImport({
       aria-labelledby="text-import-heading"
     >
       <h2 id="text-import-heading" className="text-xl font-semibold">
-        Import a Markdown or text manuscript
+        Import a manuscript
       </h2>
       <p className="text-sm text-text-secondary">
-        Chapter headings (such as &ldquo;## Chapter 1&rdquo; or a &ldquo;Chapter One&rdquo; line)
-        start chapters, and scene-break lines such as *** start scenes. Factory keeps the exact
-        file. Review the mapping before appending these chapters to the book.
+        Import Markdown or text files (one file, or several files at once with one chapter per
+        file), RTF, OpenDocument text (.odt), or a Scrivener project as a zipped .scriv folder.
+        Chapter headings (such as &ldquo;## Chapter 1&rdquo;, a Heading 1 style or a &ldquo;Chapter
+        One&rdquo; line) start chapters, and scene-break lines such as *** start scenes. Scrivener
+        folders and documents become chapters and scenes. Factory keeps the exact original. Review
+        the mapping before appending these chapters to the book.
       </p>
       <label className="grid gap-2">
-        Choose .md or .txt file
+        Choose manuscript files
         <input
           type="file"
-          accept=".md,.markdown,.txt,text/markdown,text/plain"
+          multiple
+          accept=".md,.markdown,.txt,.rtf,.odt,.zip,text/markdown,text/plain,application/rtf,application/vnd.oasis.opendocument.text,application/zip"
           disabled={disabled || busy}
           onChange={(event) => {
-            const file = event.target.files?.[0];
-            if (file) void upload(file);
+            const files = [...(event.target.files ?? [])];
+            if (files.length) void upload(files);
+            event.target.value = '';
+          }}
+        />
+      </label>
+      <label className="grid gap-2">
+        Or choose a Scrivener project folder (.scriv)
+        <input
+          type="file"
+          // A folder picker; Factory receives the binder and document text only.
+          {...{ webkitdirectory: '' }}
+          disabled={disabled || busy}
+          onChange={(event) => {
+            const files = [...(event.target.files ?? [])];
+            if (files.length) void upload(files);
             event.target.value = '';
           }}
         />
@@ -113,6 +137,7 @@ export function TextManuscriptImport({
               <li key={loss.code}>
                 {loss.message}
                 {loss.count ? ` (${loss.count})` : ''}
+                {loss.fileNames?.length ? `: ${loss.fileNames.join(', ')}` : ''}
               </li>
             ))}
           </ul>

@@ -79,12 +79,15 @@ export interface DocumentDocxImportPreview {
   documents: ProserDocument[];
   headerFooterStories?: Array<{documentIndex:number;kind:'header'|'footer';document:ProserDocument}>;
 }
-/** Markdown and plain-text manuscripts preserved byte for byte and converted
- * through the append-import pipeline (`POST import-originals/:id?format=`). */
-export type DocumentTextImportFormat = 'markdown' | 'plain-text';
+/** Manuscripts preserved byte for byte and converted through the
+ * append-import pipeline (`POST import-originals/:id?format=`): single
+ * Markdown or text files, RTF, OpenDocument text, zipped Scrivener projects
+ * and ZIPs of several Markdown or text files. */
+export type DocumentTextImportFormat = 'markdown' | 'plain-text' | 'rtf' | 'odt' | 'scrivener' | 'manuscript-files';
 export interface DocumentTextImportReport {
   schemaVersion: 1;
-  codec: 'proser-plain-manuscript';
+  /** `proser-rich-manuscript` for RTF, OpenDocument and Scrivener. */
+  codec: 'proser-plain-manuscript' | 'proser-rich-manuscript';
   codecVersion: string;
   format: DocumentTextImportFormat;
   originalId: string;
@@ -99,10 +102,14 @@ export interface DocumentTextImportReport {
   sceneCount: number;
   wordCount: number;
   codexCount: 0;
-  encoding: 'utf-8' | 'windows-1252';
-  paragraphMode: 'blank-line' | 'line';
+  /** The source text encoding: `utf-8`, `windows-1252`, `mixed` for several
+   * files, an RTF code page such as `windows-1251`, or `rtf` for Scrivener. */
+  encoding: string;
+  paragraphMode: 'blank-line' | 'line' | 'mixed' | 'paragraphs';
+  /** How chapters were found. Absent on single Markdown and text reports. */
+  structure?: 'headings' | 'chapter-lines' | 'none' | 'binder' | 'files';
   fileNames: string[];
-  losses: Array<{ code: string; message: string; count?: number }>;
+  losses: Array<{ code: string; message: string; count?: number; fileNames?: string[] }>;
 }
 export interface DocumentTextImportPreview {
   id: string;

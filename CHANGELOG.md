@@ -31,6 +31,35 @@ are in the [Compose guide](docs/COMPOSE.md#upgrades-and-recovery).
   database) and its index. Existing rows take the migration's transaction ID
   without a table rewrite; earlier releases ignore the column.
 
+### Imports
+
+- More manuscript formats import through the same original-preserving
+  preview and consent pipeline as Markdown and text: RTF (`.rtf`),
+  OpenDocument text (`.odt`), Scrivener 2 and 3 projects (a zipped `.scriv`
+  folder, or the folder itself chosen in Author) and several Markdown or text
+  files at once (chosen together, or as a `.zip`). Heading styles or "Chapter
+  1" lines start chapters, the Scrivener Draft binder maps to parts, chapters
+  and scenes, and bold, italic, underline and strikethrough are kept. Every
+  report lists what was left out (footnotes, pictures, comments, items
+  excluded from compile and so on). Upload with
+  `?format=rtf|odt|scrivener|manuscript-files`.
+- The parsers are owned code with no new dependencies. They read only named,
+  bounded ZIP entries, refuse traversal names, encrypted entries, expansion
+  bombs and XML document types or entities, and never fetch links or load
+  embedded objects.
+- Conversion runs in the preview request, so its work is bounded while
+  parsing: at most 32 million characters per import, one million characters
+  and 20,000 formatting changes per paragraph, 100 repeated OpenDocument
+  spaces, 10,000 Scrivener documents and 100 scenes per chapter (checked as
+  they are read). A Scrivener binder that names one document twice is
+  refused. Larger inputs fail with `DOCUMENT_IMPORT_TOO_LARGE`.
+- A converted scene larger than 2 MiB or 20,000 paragraphs now fails its
+  preview with `DOCUMENT_IMPORT_TOO_LARGE` and a hint to add chapter headings
+  or scene breaks, instead of `DOCUMENT_INVALID`.
+- Author's Publish page section is now **Import a manuscript**, accepts
+  several files at once and a Scrivener folder picker, and lists the file
+  names a conversion skipped.
+
 ## v1.2.2 (2026-11-28)
 
 ### Sign-in
