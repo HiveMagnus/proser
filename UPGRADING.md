@@ -22,6 +22,10 @@ a newer release. The general procedure (back up, switch the checkout and
 
 ## Unreleased
 
+Nothing yet.
+
+## v1.3.0
+
 - **Database migration:** `20261128000000_audit_export_order` adds the
   nullable `audit_log.xact_id` column and the `idx_audit_log_export` index. It
   is additive; apply it with the usual `migrate deploy` step. Earlier images
