@@ -6,6 +6,10 @@ are in the [Compose guide](docs/COMPOSE.md#upgrades-and-recovery).
 
 ## Unreleased
 
+Nothing yet.
+
+## v1.3.0 (2026-11-29)
+
 ### Suite integration
 
 - Factory serves its audit log as HiveAuditRecord v1 at
@@ -18,18 +22,18 @@ are in the [Compose guide](docs/COMPOSE.md#upgrades-and-recovery).
   prompts, image settings, file names and email addresses are never exported. Pages follow the writing transaction, so a row from a long
   transaction is never skipped. The export is off until `OATHWEAVE_ISSUER` and
   `OATHWEAVE_JWKS_URL` are set. See
-  [the audit export guide](docs/CINDERTRACE_AUDIT_EXPORT.md).
+  [the audit export guide](docs/CINDERTRACE_AUDIT_EXPORT.md). (#59)
 - New audit records: a first Oathweave OIDC sign-in that creates or links an
-  account, and signing out every browser session.
+  account, and signing out every browser session. (#59)
 - [Emberpath as the model gateway](docs/EMBERPATH.md) documents pointing
-  Factory's OpenAI-compatible inference settings at Emberpath.
+  Factory's OpenAI-compatible inference settings at Emberpath. (#59)
 
 ### Database
 
 - Migration `20261128000000_audit_export_order` adds the nullable
   `audit_log.xact_id` column (the writing transaction, defaulted by the
   database) and its index. Existing rows take the migration's transaction ID
-  without a table rewrite; earlier releases ignore the column.
+  without a table rewrite; earlier releases ignore the column. (#59)
 
 ### Imports
 
@@ -58,7 +62,19 @@ are in the [Compose guide](docs/COMPOSE.md#upgrades-and-recovery).
   or scene breaks, instead of `DOCUMENT_INVALID`.
 - Author's Publish page section is now **Import a manuscript**, accepts
   several files at once and a Scrivener folder picker, and lists the file
-  names a conversion skipped.
+  names a conversion skipped. (#60)
+
+### Upgrade notes (from v1.2.2)
+
+- **Database migration:** `20261128000000_audit_export_order` is additive.
+  Apply it with the usual `migrate deploy` step; earlier images ignore the new
+  column, so rolling back to v1.2.2 needs no database change. See
+  [UPGRADING.md](UPGRADING.md#v130).
+- **Optional audit export:** nothing to configure unless Cindertrace should
+  collect Proser's audit log; the export answers `503` until
+  `OATHWEAVE_ISSUER` and `OATHWEAVE_JWKS_URL` are set.
+- **Imports:** nothing to configure. The new formats are available in Author
+  and through the import API as soon as the new image runs.
 
 ## v1.2.2 (2026-11-28)
 
