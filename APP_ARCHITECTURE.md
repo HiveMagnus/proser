@@ -203,7 +203,7 @@ strips IDs so repeated paste creates distinct objects. Factory's canonical IDs,
 revision preconditions and operation receipts remain the persistence authority.
 Experimental incremental row layout remains disabled by default and preserves
 Proser paragraph geometry through full-layout fallback. Factory imports the
-shared headless `@hivemagnus/canvas-word-codec` `1.1.0` through its CommonJS
+shared headless `@hivemagnus/canvas-word-codec` `1.3.0` through its CommonJS
 root entry. The [Canvas dependency ledger](ProserFactory/docs/canvas-dependencies.json)
 records the exact shared package versions and their public provenance.
 

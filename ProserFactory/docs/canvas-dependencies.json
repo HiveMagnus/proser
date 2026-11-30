@@ -19,10 +19,10 @@
     },
     "codec": {
       "name": "@hivemagnus/canvas-word-codec",
-      "version": "1.1.0",
+      "version": "1.3.0",
       "source": "packages/codec",
       "upstreamCommit": "0e8a1b36c8e94061edc19ce05b93c12fbad03b34",
-      "releaseCommit": "8116514eb8d5b536ca639f30d9f0101f1394e251"
+      "releaseCommit": "90514fd7140a1fcbef2185825d65ecfce47f2b66"
     }
   },
   "historicalOwnedForkLedger": "docs/history/canvas-owned-forks-20261108",
