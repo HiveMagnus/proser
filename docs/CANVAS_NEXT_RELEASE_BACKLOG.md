@@ -127,8 +127,8 @@ Checked upstream GitHub and npm on November 21, 2026.
   closed without merging on November 18. Proser uses the shared
   `@hivemagnus/canvas-word-engine` 1.2.2 (published from `ChefTaco/canvas-word`
   commit `47a7b3dcfa79d38e489e171ee36f359ede9c2d8d`) and
-  `@hivemagnus/canvas-word-codec` 1.1.0 (commit
-  `8116514eb8d5b536ca639f30d9f0101f1394e251`).
+  `@hivemagnus/canvas-word-codec` 1.3.0 (commit
+  `90514fd7140a1fcbef2185825d65ecfce47f2b66`).
 
 ### Earlier maintenance releases
 

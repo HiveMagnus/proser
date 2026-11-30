@@ -1261,18 +1261,18 @@
     },
     {
       "name": "@hivemagnus/canvas-word-codec",
-      "version": "1.1.0",
-      "filename": "hivemagnus-canvas-word-codec-1.1.0.tgz",
-      "integrity": "sha512-PJiMNvw/pUK16NgBhsEXoUfTmG8dcPtwk3o8+RmPMGwZVhy8u1yJjijuj1DpYiXpZ4ylj/UQyJwlfB82gN2Cbg==",
-      "sha256": "4787570840b7590fe0c8a9039a677fca8327dd16ac809847e45f4bd5dd896b0e",
+      "version": "1.3.0",
+      "filename": "hivemagnus-canvas-word-codec-1.3.0.tgz",
+      "integrity": "sha512-62iV9IfkxwXcLMjMaXuBx5QWSMZhag89c/c8tJI6LYsqkRBnVjl69O+LfGq0i+Ys7mEljIw5VwfwcRJ5NgrWoQ==",
+      "sha256": "1914153e98d7741c6c5eebe883c179cfb7420719e603269f66c3e4f44b178416",
       "files": [
         {
           "path": "dist/cjs/errors.d.ts",
-          "size": 249
+          "size": 38
         },
         {
           "path": "dist/cjs/errors.js",
-          "size": 431
+          "size": 875
         },
         {
           "path": "dist/cjs/exchange/appearance.d.ts",
@@ -1292,11 +1292,11 @@
         },
         {
           "path": "dist/cjs/exchange/export.d.ts",
-          "size": 689
+          "size": 1729
         },
         {
           "path": "dist/cjs/exchange/export.js",
-          "size": 34843
+          "size": 41440
         },
         {
           "path": "dist/cjs/exchange/fonts.d.ts",
@@ -1304,7 +1304,7 @@
         },
         {
           "path": "dist/cjs/exchange/fonts.js",
-          "size": 7743
+          "size": 7825
         },
         {
           "path": "dist/cjs/exchange/hash.d.ts",
@@ -1316,27 +1316,35 @@
         },
         {
           "path": "dist/cjs/exchange/import.d.ts",
-          "size": 1192
+          "size": 2449
         },
         {
           "path": "dist/cjs/exchange/import.js",
-          "size": 65357
+          "size": 77600
         },
         {
           "path": "dist/cjs/exchange/index.d.ts",
-          "size": 504
+          "size": 1624
         },
         {
           "path": "dist/cjs/exchange/index.js",
-          "size": 1938
+          "size": 5693
+        },
+        {
+          "path": "dist/cjs/exchange/measure.d.ts",
+          "size": 1755
+        },
+        {
+          "path": "dist/cjs/exchange/measure.js",
+          "size": 5632
         },
         {
           "path": "dist/cjs/exchange/model.d.ts",
-          "size": 7094
+          "size": 8562
         },
         {
           "path": "dist/cjs/exchange/model.js",
-          "size": 5092
+          "size": 6259
         },
         {
           "path": "dist/cjs/exchange/numbering.d.ts",
@@ -1348,35 +1356,43 @@
         },
         {
           "path": "dist/cjs/exchange/packageValidation.d.ts",
-          "size": 479
+          "size": 2370
         },
         {
           "path": "dist/cjs/exchange/packageValidation.js",
-          "size": 9572
+          "size": 13567
+        },
+        {
+          "path": "dist/cjs/exchange/profile.d.ts",
+          "size": 641
+        },
+        {
+          "path": "dist/cjs/exchange/profile.js",
+          "size": 326
         },
         {
           "path": "dist/cjs/exchange/sections.d.ts",
-          "size": 966
+          "size": 1408
         },
         {
           "path": "dist/cjs/exchange/sections.js",
-          "size": 20598
+          "size": 24246
         },
         {
           "path": "dist/cjs/exchange/stories.d.ts",
-          "size": 524
+          "size": 1083
         },
         {
           "path": "dist/cjs/exchange/stories.js",
-          "size": 2974
+          "size": 3520
         },
         {
           "path": "dist/cjs/exchange/styles.d.ts",
-          "size": 482
+          "size": 728
         },
         {
           "path": "dist/cjs/exchange/styles.js",
-          "size": 2981
+          "size": 3231
         },
         {
           "path": "dist/cjs/exchange/theme.d.ts",
@@ -1384,7 +1400,7 @@
         },
         {
           "path": "dist/cjs/exchange/theme.js",
-          "size": 7273
+          "size": 7353
         },
         {
           "path": "dist/cjs/exchange/typography.d.ts",
@@ -1396,11 +1412,11 @@
         },
         {
           "path": "dist/cjs/exchange/validation.d.ts",
-          "size": 37163
+          "size": 56412
         },
         {
           "path": "dist/cjs/exchange/validation.js",
-          "size": 19242
+          "size": 21715
         },
         {
           "path": "dist/cjs/exchange/zipArchive.d.ts",
@@ -1412,43 +1428,35 @@
         },
         {
           "path": "dist/cjs/export.d.ts",
-          "size": 601
+          "size": 692
         },
         {
           "path": "dist/cjs/export.js",
-          "size": 27722
-        },
-        {
-          "path": "dist/cjs/hash.d.ts",
-          "size": 65
-        },
-        {
-          "path": "dist/cjs/hash.js",
-          "size": 288
+          "size": 801
         },
         {
           "path": "dist/cjs/import.d.ts",
-          "size": 1065
+          "size": 1497
         },
         {
           "path": "dist/cjs/import.js",
-          "size": 57913
+          "size": 809
         },
         {
           "path": "dist/cjs/index.d.ts",
-          "size": 442
+          "size": 481
         },
         {
           "path": "dist/cjs/index.js",
-          "size": 1842
+          "size": 1899
         },
         {
           "path": "dist/cjs/model.d.ts",
-          "size": 4453
+          "size": 7928
         },
         {
           "path": "dist/cjs/model.js",
-          "size": 4480
+          "size": 5265
         },
         {
           "path": "dist/cjs/package.json",
@@ -1456,67 +1464,75 @@
         },
         {
           "path": "dist/cjs/packageValidation.d.ts",
-          "size": 479
+          "size": 49
         },
         {
           "path": "dist/cjs/packageValidation.js",
-          "size": 9514
+          "size": 886
+        },
+        {
+          "path": "dist/cjs/rootProfile.d.ts",
+          "size": 108
+        },
+        {
+          "path": "dist/cjs/rootProfile.js",
+          "size": 266
         },
         {
           "path": "dist/cjs/sections.d.ts",
-          "size": 828
+          "size": 1070
         },
         {
           "path": "dist/cjs/sections.js",
-          "size": 16416
+          "size": 817
         },
         {
           "path": "dist/cjs/stories.d.ts",
-          "size": 524
+          "size": 918
         },
         {
           "path": "dist/cjs/stories.js",
-          "size": 2947
+          "size": 1005
         },
         {
           "path": "dist/cjs/styles.d.ts",
-          "size": 460
+          "size": 999
         },
         {
           "path": "dist/cjs/styles.js",
-          "size": 2188
+          "size": 864
         },
         {
           "path": "dist/cjs/theme.d.ts",
-          "size": 754
+          "size": 37
         },
         {
           "path": "dist/cjs/theme.js",
-          "size": 7273
+          "size": 874
         },
         {
           "path": "dist/cjs/validation.d.ts",
-          "size": 15877
+          "size": 16258
         },
         {
           "path": "dist/cjs/validation.js",
-          "size": 12747
+          "size": 6138
         },
         {
           "path": "dist/cjs/zipArchive.d.ts",
-          "size": 178
+          "size": 42
         },
         {
           "path": "dist/cjs/zipArchive.js",
-          "size": 1354
+          "size": 879
         },
         {
           "path": "dist/errors.d.ts",
-          "size": 249
+          "size": 38
         },
         {
           "path": "dist/errors.js",
-          "size": 287
+          "size": 100
         },
         {
           "path": "dist/exchange/appearance.d.ts",
@@ -1536,11 +1552,11 @@
         },
         {
           "path": "dist/exchange/export.d.ts",
-          "size": 689
+          "size": 1729
         },
         {
           "path": "dist/exchange/export.js",
-          "size": 34074
+          "size": 40557
         },
         {
           "path": "dist/exchange/fonts.d.ts",
@@ -1548,7 +1564,7 @@
         },
         {
           "path": "dist/exchange/fonts.js",
-          "size": 7088
+          "size": 7169
         },
         {
           "path": "dist/exchange/hash.d.ts",
@@ -1560,27 +1576,35 @@
         },
         {
           "path": "dist/exchange/import.d.ts",
-          "size": 1192
+          "size": 2449
         },
         {
           "path": "dist/exchange/import.js",
-          "size": 63886
+          "size": 75878
         },
         {
           "path": "dist/exchange/index.d.ts",
-          "size": 504
+          "size": 1624
         },
         {
           "path": "dist/exchange/index.js",
-          "size": 496
+          "size": 1077
+        },
+        {
+          "path": "dist/exchange/measure.d.ts",
+          "size": 1755
+        },
+        {
+          "path": "dist/exchange/measure.js",
+          "size": 5437
         },
         {
           "path": "dist/exchange/model.d.ts",
-          "size": 7094
+          "size": 8562
         },
         {
           "path": "dist/exchange/model.js",
-          "size": 4559
+          "size": 5576
         },
         {
           "path": "dist/exchange/numbering.d.ts",
@@ -1592,35 +1616,43 @@
         },
         {
           "path": "dist/exchange/packageValidation.d.ts",
-          "size": 479
+          "size": 2370
         },
         {
           "path": "dist/exchange/packageValidation.js",
-          "size": 9138
+          "size": 12798
+        },
+        {
+          "path": "dist/exchange/profile.d.ts",
+          "size": 641
+        },
+        {
+          "path": "dist/exchange/profile.js",
+          "size": 185
         },
         {
           "path": "dist/exchange/sections.d.ts",
-          "size": 966
+          "size": 1408
         },
         {
           "path": "dist/exchange/sections.js",
-          "size": 20077
+          "size": 23642
         },
         {
           "path": "dist/exchange/stories.d.ts",
-          "size": 524
+          "size": 1083
         },
         {
           "path": "dist/exchange/stories.js",
-          "size": 2698
+          "size": 3165
         },
         {
           "path": "dist/exchange/styles.d.ts",
-          "size": 482
+          "size": 728
         },
         {
           "path": "dist/exchange/styles.js",
-          "size": 2648
+          "size": 2867
         },
         {
           "path": "dist/exchange/theme.d.ts",
@@ -1628,7 +1660,7 @@
         },
         {
           "path": "dist/exchange/theme.js",
-          "size": 6831
+          "size": 6910
         },
         {
           "path": "dist/exchange/typography.d.ts",
@@ -1640,11 +1672,11 @@
         },
         {
           "path": "dist/exchange/validation.d.ts",
-          "size": 37163
+          "size": 56412
         },
         {
           "path": "dist/exchange/validation.js",
-          "size": 17950
+          "size": 20236
         },
         {
           "path": "dist/exchange/zipArchive.d.ts",
@@ -1656,99 +1688,99 @@
         },
         {
           "path": "dist/export.d.ts",
-          "size": 601
+          "size": 692
         },
         {
           "path": "dist/export.js",
-          "size": 27226
-        },
-        {
-          "path": "dist/hash.d.ts",
-          "size": 65
-        },
-        {
-          "path": "dist/hash.js",
-          "size": 130
+          "size": 656
         },
         {
           "path": "dist/import.d.ts",
-          "size": 1065
+          "size": 1497
         },
         {
           "path": "dist/import.js",
-          "size": 56668
+          "size": 663
         },
         {
           "path": "dist/index.d.ts",
-          "size": 442
+          "size": 481
         },
         {
           "path": "dist/index.js",
-          "size": 434
+          "size": 473
         },
         {
           "path": "dist/model.d.ts",
-          "size": 4453
+          "size": 7928
         },
         {
           "path": "dist/model.js",
-          "size": 3997
+          "size": 3433
         },
         {
           "path": "dist/packageValidation.d.ts",
-          "size": 479
+          "size": 49
         },
         {
           "path": "dist/packageValidation.js",
-          "size": 9080
+          "size": 111
+        },
+        {
+          "path": "dist/rootProfile.d.ts",
+          "size": 108
+        },
+        {
+          "path": "dist/rootProfile.js",
+          "size": 129
         },
         {
           "path": "dist/sections.d.ts",
-          "size": 828
+          "size": 1070
         },
         {
           "path": "dist/sections.js",
-          "size": 15957
+          "size": 660
         },
         {
           "path": "dist/stories.d.ts",
-          "size": 524
+          "size": 918
         },
         {
           "path": "dist/stories.js",
-          "size": 2676
+          "size": 803
         },
         {
           "path": "dist/styles.d.ts",
-          "size": 460
+          "size": 999
         },
         {
           "path": "dist/styles.js",
-          "size": 1891
+          "size": 685
         },
         {
           "path": "dist/theme.d.ts",
-          "size": 754
+          "size": 37
         },
         {
           "path": "dist/theme.js",
-          "size": 6831
+          "size": 99
         },
         {
           "path": "dist/validation.d.ts",
-          "size": 15877
+          "size": 16258
         },
         {
           "path": "dist/validation.js",
-          "size": 11830
+          "size": 5364
         },
         {
           "path": "dist/zipArchive.d.ts",
-          "size": 178
+          "size": 42
         },
         {
           "path": "dist/zipArchive.js",
-          "size": 1219
+          "size": 104
         },
         {
           "path": "LICENSE",
@@ -1764,11 +1796,11 @@
         },
         {
           "path": "README.md",
-          "size": 6214
+          "size": 8394
         },
         {
           "path": "UPSTREAM.md",
-          "size": 8480
+          "size": 10910
         }
       ]
     }

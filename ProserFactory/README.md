@@ -564,8 +564,9 @@ See [the campaign guide](../ProserAuthor/docs/REVISION_CAMPAIGNS.md).
 
 ### Shared Canvas dependency maintenance
 
-Factory pins the public `@hivemagnus/canvas-word-codec` package at 1.1.0 and
-uses its established root API. `npm run codec:build` verifies the installed package; `npm run codec:test` applies
+Factory pins the public `@hivemagnus/canvas-word-codec` package at 1.3.0 and
+uses its established root API, which codec 1.3.0 deprecates for removal in 2.0
+in favor of `./exchange` (still fully supported in 1.x). `npm run codec:build` verifies the installed package; `npm run codec:test` applies
 the retained synthetic regression corpus. Codec source and package releases are
 maintained in `canvas-word`. The former vendor directory retains fixtures and
 historical upstream snapshots/notices. Author likewise consumes the shared

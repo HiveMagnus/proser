@@ -78,10 +78,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/@hivemagnus/canvas-word-codec@1.1.0",
+      "bom-ref": "pkg:npm/@hivemagnus/canvas-word-codec@1.3.0",
       "name": "@hivemagnus/canvas-word-codec",
-      "version": "1.1.0",
-      "purl": "pkg:npm/%40hivemagnus/canvas-word-codec@1.1.0",
+      "version": "1.3.0",
+      "purl": "pkg:npm/%40hivemagnus/canvas-word-codec@1.3.0",
       "licenses": [
         {
           "license": {
@@ -92,13 +92,13 @@
       "properties": [
         {
           "name": "npm:integrity",
-          "value": "sha512-PJiMNvw/pUK16NgBhsEXoUfTmG8dcPtwk3o8+RmPMGwZVhy8u1yJjijuj1DpYiXpZ4ylj/UQyJwlfB82gN2Cbg=="
+          "value": "sha512-62iV9IfkxwXcLMjMaXuBx5QWSMZhag89c/c8tJI6LYsqkRBnVjl69O+LfGq0i+Ys7mEljIw5VwfwcRJ5NgrWoQ=="
         }
       ],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@hivemagnus/canvas-word-codec/-/canvas-word-codec-1.1.0.tgz"
+          "url": "https://registry.npmjs.org/@hivemagnus/canvas-word-codec/-/canvas-word-codec-1.3.0.tgz"
         }
       ]
     },
@@ -328,7 +328,7 @@
       ]
     },
     {
-      "ref": "pkg:npm/@hivemagnus/canvas-word-codec@1.1.0",
+      "ref": "pkg:npm/@hivemagnus/canvas-word-codec@1.3.0",
       "dependsOn": [
         "pkg:npm/@xmldom/xmldom@0.9.12",
         "pkg:npm/saxes@6.0.0",
@@ -379,7 +379,7 @@
   "properties": [
     {
       "name": "proser:release-evidence-sha256",
-      "value": "130d4a0e90950eb649ee6c83ceca782658b4ca459cbfaef40ba1bd9d40772dbd"
+      "value": "07dcd9f35dc5363df903a035c9bf0f71fa5e6b63e32fd07336ea939f8f9f620d"
     },
     {
       "name": "proser:engine-build-helpers",

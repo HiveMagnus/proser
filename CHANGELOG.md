@@ -6,7 +6,23 @@ are in the [Compose guide](docs/COMPOSE.md#upgrades-and-recovery).
 
 ## Unreleased
 
-Nothing yet.
+### Changed
+
+- Factory uses `@hivemagnus/canvas-word-codec` 1.3.0 (was 1.1.0) for Word
+  import and export. Word documents with `mailto:` or other non-web links now
+  import with the link removed and its text kept (a
+  `HYPERLINK_SCHEME_UNSUPPORTED` loss) instead of being refused. Percent-encoded
+  package paths resolve. A paragraph with both a named style and a heading level
+  keeps its named style on export, landscape pages are marked landscape, table
+  cells whose paragraphs are all hidden in the exported view get an empty
+  paragraph instead of an invalid cell, and matching East Asian or complex-script
+  fonts and switched-off `bidi`, `rtl`, `titlePg` and `evenAndOddHeaders` are no
+  longer reported as losses. The Canvas dependency ledger, release evidence and
+  SBOM are regenerated.
+- Upgrade note: a Word document with an external theme, template, image or OLE
+  relationship is now refused with `UNSAFE_DOCUMENT_RELATIONSHIP` (previously an
+  external theme was reported as `THEME_UNAVAILABLE` and imported). No data
+  migration; existing originals and imports are unchanged.
 
 ## v1.3.0 (2026-11-29)
 
