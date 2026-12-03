@@ -27,8 +27,8 @@ asset access, revisions, receipts and publication authority.
 
 | Method | Path                   | Purpose                                                                                                                                                         |
 | ------ | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET`  | `/health`              | Process liveness plus database, Redis, revision, and build metadata                                                                                             |
-| `GET`  | `/health/queue`        | Workflow queue counts, workers, latency, failures, and pause state                                                                                              |
+| `GET`  | `/health`              | Liveness and database/Redis status words; version, revision, build and error text only with `X-Metrics-Token`                                                   |
+| `GET`  | `/health/queue`        | Queue status; counts, workers, latency, failures and pause state only with `X-Metrics-Token`                                                                    |
 | `GET`  | `/health/redis`        | Redis connectivity                                                                                                                                              |
 | `GET`  | `/api`                 | API metadata                                                                                                                                                    |
 | `GET`  | `/api/health`          | API-router liveness                                                                                                                                             |

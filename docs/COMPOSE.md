@@ -172,8 +172,10 @@ The initializer exits successfully after preparing or verifying the database.
 Author, Factory and the worker each report `healthy` in `ps`. The worker is
 healthy once its queue consumers publish the heartbeat that Factory readiness
 needs, so an unhealthy worker explains a Factory readiness of `503`.
-`curl -fsS http://127.0.0.1:3001/health` and the Settings page show the running
-release version and revision.
+The Settings page shows the running release version and revision. Factory's
+`/health` answers anyone with status words only; it adds the version, revision
+and dependency error text for a caller that sends the metrics token:
+`curl -fsS -H "x-metrics-token: $METRICS_TOKEN" http://127.0.0.1:3001/health`.
 The Factory host URL is available when the Factory override is selected. For
 startup failures, inspect the service logs.
 

@@ -47,7 +47,7 @@ The retired Wizard queue dashboard and alerts were removed with the legacy orche
 
 ## Health and readiness endpoints
 
-- Liveness: `GET /health`
+- Liveness: `GET /health` (status words only; send `X-Metrics-Token` for version, revision and error detail)
   - Returns enriched status with DB/Redis sub-status, build/version metadata.
   - 200 when DB and Redis are healthy; 503 if a dependency is down.
 

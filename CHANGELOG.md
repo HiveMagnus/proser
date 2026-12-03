@@ -95,6 +95,16 @@ are in the [Compose guide](docs/COMPOSE.md#upgrades-and-recovery).
   before; when both are set the hash decides and Author logs that the plain
   value is ignored. See the
   [Author environment guide](ProserAuthor/docs/ENVIRONMENT.md).
+- Factory's `/health`, `/health/queue` and `/health/redis` answer callers
+  without credentials with status words only. The release version, revision,
+  build, queue counts and the error text of a failing database or Redis are
+  returned only when the request carries `X-Metrics-Token`. The `status` field
+  and `services.database.status` / `services.redis.status` are unchanged, so
+  liveness probes keep working.
+- Upgrade note: a script that read `version` or `commit` from `/health` must
+  send the metrics token
+  (`curl -H "x-metrics-token: $METRICS_TOKEN" …/health`); the release smoke
+  scripts do. The Settings page still shows the version.
 - A Nova service-principal request is bound to the book its path resource
   belongs to. Factory used to accept a `bookId` from the body or query ahead of
   the workflow run, codex entry, image, finding, review or editorial run named

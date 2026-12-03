@@ -61,6 +61,10 @@ a newer release. The general procedure (back up, switch the checkout and
   `docker compose --env-file .env.compose logs factory | grep SECURITY:`. Each
   line names a secret that is shorter than 32 characters or shared between two
   settings. Replace those values; Factory keeps running meanwhile.
+- **Health detail:** Factory's `/health` no longer includes `version`,
+  `commit`, `build` or dependency error text unless the request sends
+  `X-Metrics-Token`. Update any monitor or script that reads those fields;
+  checks that read `status` or `services.*.status` need no change.
 - **Application log retention:** Factory now removes `backend-*.log` files
   older than seven days at startup. Set `PROSER_APP_LOG_RETENTION_HOURS` to
   keep them for longer or shorter.
