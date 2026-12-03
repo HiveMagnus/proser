@@ -170,6 +170,15 @@ Nothing yet.
   into it to another site. Proser's own forms are handled in the page, and
   Oathweave sign-in is a request from the page followed by a redirect, not a
   form submission, so nothing to configure.
+- Factory and Author use `@hivemagnus/hive-common` 0.12.1 (was 0.11.1). The
+  audit export's Oathweave verifier read the answer of `OATHWEAVE_JWKS_URL`
+  without a size limit, so a misbehaving or compromised identity endpoint
+  could exhaust Factory's memory. The key set is now read with a 256 KiB bound
+  and checked to be a key set before it is used; a larger or malformed answer
+  gets the export's existing `503` (`CAPACITY_UNAVAILABLE`) and no token is
+  accepted. A service token whose `act` claim is malformed is refused with
+  `401`. Author's local sign-in throttling uses the same code as before.
+  Nothing to configure.
 
 ### Changed
 

@@ -124,6 +124,45 @@ describe('suite audit export', () => {
     expect(Object.keys(allowed.body).sort()).toEqual(['data', 'nextCursor']);
   });
 
+  it('answers 503 when the key set is too large or is not a key set, and verifies again once it is', async () => {
+    const goodFetch = global.fetch;
+    const answering = (answer: () => Response) => {
+      global.fetch = (async (input: string | URL | Request) => {
+        if (String(input instanceof Request ? input.url : input) === JWKS_URL) return answer();
+        throw new Error(`Unexpected request to ${String(input)}`);
+      }) as typeof fetch;
+      // A new verifier, so no key from an earlier test is cached.
+      setAuditExportVerifierForTests();
+    };
+    try {
+      // A normal key set verifies the token.
+      answering(() => Response.json(jwks));
+      expect((await exportPage('?limit=1', reader())).status).toBe(200);
+      const refused: Array<[string, () => Response]> = [
+        // The right key is in it, but the answer is over the 256 KiB bound.
+        ['oversized', () => Response.json({ ...jwks, padding: 'x'.repeat(300_000) })],
+        ['endless', () => new Response(new ReadableStream({ pull(controller) { controller.enqueue(new TextEncoder().encode(' '.repeat(65_536))); } }), { headers: { 'content-type': 'application/json' } })],
+        ['not a key set', () => Response.json({ keys: 'none' })],
+        ['a key that is not an object', () => Response.json({ keys: [...jwks.keys, 'key'] })],
+        ['not JSON', () => new Response('<html>Bad gateway</html>', { headers: { 'content-type': 'text/html' } })],
+        ['an error status', () => Response.json(jwks, { status: 500 })],
+      ];
+      for (const [name, answer] of refused) {
+        answering(answer);
+        const response = await exportPage('?limit=1', reader());
+        expect([name, response.status]).toEqual([name, 503]);
+        expect(response.body.error.code).toBe('CAPACITY_UNAVAILABLE');
+        expect(response.body.error.message).toBe('Token verification is unavailable.');
+        expect(JSON.stringify(response.body)).not.toMatch(/stack|node_modules|padding/);
+        expect(response.body.data).toBeUndefined();
+      }
+    } finally {
+      global.fetch = goodFetch;
+      setAuditExportVerifierForTests();
+    }
+    expect((await exportPage('?limit=1', reader())).status).toBe(200);
+  });
+
   it('refuses malformed cursors and limits', async () => {
     for (const query of ['?limit=0', '?limit=abc', '?after=not*a*cursor', `?after=${encodeAuditCursor({ id: 'text-id', at: '5' })}`, `?after=${encodeAuditCursor({ id: 1, at: 'not-a-number' })}`, `?after=${encodeAuditCursor({ id: 1 })}`]) {
       const response = await exportPage(query, reader());

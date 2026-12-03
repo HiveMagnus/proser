@@ -124,5 +124,10 @@ transaction and export in ID order.
 | `403`  | A valid token without `proser:audit:read`.                           |
 | `503`  | The export is not configured, or the JWKS could not be fetched.      |
 
+The JWKS counts as fetched only when `OATHWEAVE_JWKS_URL` answers `200` with a
+key set (`{ "keys": [...] }`) of at most 256 KiB. Anything else is a `503` with
+the code `CAPACITY_UNAVAILABLE`, and no token is accepted until a valid key set
+is served again.
+
 A row that would not make a valid record is skipped and logged as a count; the
 cursor still moves past it.

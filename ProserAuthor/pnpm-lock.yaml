@@ -210,8 +210,8 @@ importers:
   apps/web:
     dependencies:
       '@hivemagnus/hive-common':
-        specifier: 0.11.1
-        version: 0.11.1
+        specifier: 0.12.1
+        version: 0.12.1
       '@hivemagnus/proser-contracts':
         specifier: workspace:^
         version: link:../../packages/contracts
@@ -617,8 +617,8 @@ packages:
   '@hivemagnus/canvas-word-engine@1.2.3':
     resolution: {integrity: sha512-FfYsFOGqTVD7Ls0AsWmYz6KAK/Z4UEYDEmP3w1U1evOsv20RrBw1wBTciCxQsVPBZu1obxjKqYM91TAL5CnFTw==}
 
-  '@hivemagnus/hive-common@0.11.1':
-    resolution: {integrity: sha512-HWPhuSg6wpO1YSCRirsKSWuBM0lvGi8U0hYg7iSMGxBsdQUPzR59uNP1v+ntH/gA6Ud6cKdqdQpgHHZrfhlaPw==}
+  '@hivemagnus/hive-common@0.12.1':
+    resolution: {integrity: sha512-8cfIhB1Uor57RG3PJNPOXR2erCrNQCNqX/ZASdTA0EUMnSjU0tWrDJkAOpovCPQ1uyfBcikJzfGvCZpWp+h5NA==}
     engines: {node: ^24.22.3 || ^26.13.1}
     peerDependencies:
       hono: ^4.13.18
@@ -3066,7 +3066,7 @@ snapshots:
 
   '@hivemagnus/canvas-word-engine@1.2.3': {}
 
-  '@hivemagnus/hive-common@0.11.1':
+  '@hivemagnus/hive-common@0.12.1':
     dependencies:
       jose: 6.2.18
 
