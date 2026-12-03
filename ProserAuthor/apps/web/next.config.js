@@ -1,9 +1,11 @@
 /** @type {import('next').NextConfig} */
 const securityHeaders = [
-  // The workspace is never embedded by another site.
+  // The workspace is never embedded by another site, and no form on it submits
+  // to another site. This policy also covers responses the proxy adds no
+  // per-request policy to, such as the offline page.
   {
     key: 'Content-Security-Policy',
-    value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'",
+    value: "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'",
   },
   { key: 'X-Frame-Options', value: 'DENY' },
   { key: 'X-Content-Type-Options', value: 'nosniff' },

@@ -142,6 +142,14 @@ Nothing yet.
   books its grant covers. Requests that send no `bookId`, or the correct one,
   are unchanged. See
   [Nova provider grants](ProserFactory/docs/NOVA_PROVIDER_GRANTS.md). (#63)
+- Forms on Author pages submit only to the Proser origin. The page
+  Content-Security-Policy, and the static policy on Author responses that get
+  no per-request policy (the offline page, for example), now carry
+  `form-action 'self'`, which `default-src` does not cover. A form that reaches
+  a page in pasted or imported markup could otherwise post what a writer types
+  into it to another site. Proser's own forms are handled in the page, and
+  Oathweave sign-in is a request from the page followed by a redirect, not a
+  form submission, so nothing to configure.
 
 ### Changed
 
