@@ -12,6 +12,7 @@ import pinoHttp from 'pino-http';
 import dotenv from 'dotenv';
 import apiRouter from './api';
 import logger from './lib/logger';
+import { requestLogSerializers } from './lib/logger/requestRedaction';
 import { errorHandler } from './lib/errors';
 import redis from './lib/redis';
 import { databaseService } from './lib/database';
@@ -78,6 +79,8 @@ export function createApp() {
   });
   app.use(pinoHttp({
     logger,
+    // Bearer tokens and static secrets arrive in headers; log the request without them.
+    serializers: requestLogSerializers,
     // Reduce noise in tests: disable autoLogging when running under Jest
     autoLogging: process.env.NODE_ENV === 'test' ? false : {
       // Ignore very noisy endpoints like health/readiness/status routes

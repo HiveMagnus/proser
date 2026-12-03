@@ -6,6 +6,25 @@ are in the [Compose guide](docs/COMPOSE.md#upgrades-and-recovery).
 
 ## Unreleased
 
+### Security
+
+- Factory's request log no longer stores credentials. The values of
+  `Authorization`, `Proxy-Authorization`, `Cookie`, `Set-Cookie`,
+  `X-Internal-Secret`, `X-Metrics-Token`, `X-API-Key`, `API-Key` and any header
+  whose name contains `secret`, `token`, `password` or `credential` are written
+  as `[Redacted]`, in the completed-request line and in any other log call that
+  passes a request or its headers. The application log (`backend-YYYYMMDD.log`
+  under `PROSER_LOG_DIR`) and the prompt log are created readable by the
+  service account only (`0600`), and application logs older than
+  `PROSER_APP_LOG_RETENTION_HOURS` (default 168, seven days) are removed at
+  startup, as prompt logs already were. Prompt-log retention now also runs on
+  the first start of a day.
+- Upgrade note: earlier releases wrote every request header to the application
+  log, so existing `backend-*.log` files hold bearer tokens,
+  `INTERNAL_API_SECRET` and `METRICS_TOKEN` in plain text. After upgrading,
+  remove the old log files and replace both secrets; steps are in
+  [UPGRADING.md](UPGRADING.md#unreleased).
+
 ### Changed
 
 - Factory uses `@hivemagnus/canvas-word-codec` 1.3.0 (was 1.1.0) for Word

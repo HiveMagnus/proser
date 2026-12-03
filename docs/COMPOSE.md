@@ -159,6 +159,13 @@ startup failures, inspect the service logs.
 docker compose --env-file .env.compose -f compose.yml -f compose.factory-api.yml logs --tail 100 initialize factory worker author
 ```
 
+Factory and the worker also keep a structured application log inside their
+containers (`/tmp/proser/backend-YYYYMMDD.log`, readable by the service account
+only). It records each request's method, path and status; credential headers
+such as `Authorization`, `X-Internal-Secret` and `X-Metrics-Token` are written
+as `[Redacted]`. Files older than `PROSER_APP_LOG_RETENTION_HOURS` (default
+168) are removed at startup.
+
 Stop the stack using the same Compose files and project name. If Factory was
 kept internal, omit the Factory override from these commands.
 

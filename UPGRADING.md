@@ -22,7 +22,24 @@ a newer release. The general procedure (back up, switch the checkout and
 
 ## Unreleased
 
-Nothing yet.
+- **Replace secrets written to old request logs:** earlier releases logged
+  every request header, so existing Factory application logs contain bearer
+  tokens, `INTERNAL_API_SECRET` and `METRICS_TOKEN`. After the new image is
+  running:
+  1. Remove the old log files. In a Compose installation they live inside the
+     Factory and worker containers (`/tmp/proser/backend-*.log`) and go away
+     when the containers are recreated by `up -d`. On a native installation,
+     delete `backend-*.log` under `PROSER_LOG_DIR` (default `/tmp/proser`), and
+     any copies in backups or log collectors.
+  2. Set new values for `INTERNAL_API_SECRET` and `METRICS_TOKEN` in
+     `.env.compose` (for example `openssl rand -hex 32` each), restart the
+     stack, and update whatever scrapes `/api/metrics`.
+  3. Author and agent tokens expire on their own (within 24 hours at most). To
+     end them sooner, also replace `FACTORY_AUTH_SECRET` and the agent secrets;
+     writers stay signed in.
+- **Application log retention:** Factory now removes `backend-*.log` files
+  older than seven days at startup. Set `PROSER_APP_LOG_RETENTION_HOURS` to
+  keep them for longer or shorter.
 
 ## v1.3.0
 
