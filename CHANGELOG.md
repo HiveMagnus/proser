@@ -24,7 +24,6 @@ are in the [Compose guide](docs/COMPOSE.md#upgrades-and-recovery).
   `INTERNAL_API_SECRET` and `METRICS_TOKEN` in plain text. After upgrading,
   remove the old log files and replace both secrets; steps are in
   [UPGRADING.md](UPGRADING.md#unreleased).
-
 - Agent tokens no longer carry the account owner's full authority. Resetting a
   book (`POST /api/books/:bookId/reset`), changing its AI policy
   (`PUT /api/books/:bookId/ai-policy`) and exporting its whole archive
