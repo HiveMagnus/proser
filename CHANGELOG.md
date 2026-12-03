@@ -78,6 +78,15 @@ are in the [Compose guide](docs/COMPOSE.md#upgrades-and-recovery).
   `ALLOW_LEGACY_IDENTITY_RECONCILIATION=true`. With that migration flag on, an
   agent host could name a writer in its `username` claim and take over the
   writer's account.
+- Factory checks its secrets at startup and writes a `SECURITY:` warning to
+  its log and to standard error (visible in `docker compose logs factory`) for
+  each of `FACTORY_AUTH_SECRET`, `INTERNAL_API_SECRET`, `METRICS_TOKEN`,
+  `HERMES_AGENT_AUTH_SECRET`, `NEXTAUTH_SECRET`, `AUTH_SECRET` and the
+  per-agent secrets that is shorter than 32 characters, and for any two that
+  hold the same value. An agent secret equal to `FACTORY_AUTH_SECRET`, for
+  example, would let that agent host sign in as any writer. The messages name
+  the settings and never print a value. Factory still starts; a later release
+  may refuse to. Values written by `scripts/init-compose-env.mjs` pass.
 - A Nova service-principal request is bound to the book its path resource
   belongs to. Factory used to accept a `bookId` from the body or query ahead of
   the workflow run, codex entry, image, finding, review or editorial run named

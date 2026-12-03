@@ -57,6 +57,10 @@ a newer release. The general procedure (back up, switch the checkout and
   Oathweave, their earlier account (stored under the part before the `@`) is
   not linked and they see an empty library. Check for this before upgrading;
   writers who have already signed in through Oathweave are unaffected.
+- **Secret warnings:** after starting the new image, run
+  `docker compose --env-file .env.compose logs factory | grep SECURITY:`. Each
+  line names a secret that is shorter than 32 characters or shared between two
+  settings. Replace those values; Factory keeps running meanwhile.
 - **Application log retention:** Factory now removes `backend-*.log` files
   older than seven days at startup. Set `PROSER_APP_LOG_RETENTION_HOURS` to
   keep them for longer or shorter.

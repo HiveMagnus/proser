@@ -13,6 +13,7 @@ import dotenv from 'dotenv';
 import apiRouter from './api';
 import logger from './lib/logger';
 import { requestLogSerializers } from './lib/logger/requestRedaction';
+import { secretConfigurationWarnings } from './operations/secretConfiguration';
 import { errorHandler } from './lib/errors';
 import redis from './lib/redis';
 import { databaseService } from './lib/database';
@@ -179,6 +180,11 @@ export async function startServer(port: number | string = process.env.PORT || 30
   hermesAgentCredentials(); // Refuse to start on a malformed per-agent credential set.
   const inferenceWarning = inferenceKeyWarning(CONFIG);
   if (inferenceWarning) logger.warn(inferenceWarning);
+  for (const warning of secretConfigurationWarnings()) {
+    logger.warn(`SECURITY: ${warning}`);
+    // Also on stderr, where `docker compose logs` and the journal show it.
+    process.stderr.write(`SECURITY: ${warning}\n`);
+  }
   await databaseService.connect();
   logger.info('Database connection established');
   try { await redis.ping(); logger.info('Redis connection verified'); } catch { logger.warn('Redis not available, continuing without caching'); }
