@@ -90,6 +90,61 @@ Factory. Once every host has its own entry, unset `HERMES_AGENT_AUTH_SECRET`.
 Factory refuses to start if the value is malformed, a secret is shorter than
 32 characters, or two identities share a secret.
 
+### What an agent may do
+
+An agent token is not the account owner. Each entry may narrow the agent
+further with two optional fields:
+
+```json
+{
+  "service:hermes-agent:host-b": {
+    "secret": "<32+ random characters>",
+    "owners": ["iam:author"],
+    "scopes": ["content:read", "content:write"],
+    "books": [12, 15]
+  }
+}
+```
+
+| Scope             | Allows                                                                      |
+| ----------------- | --------------------------------------------------------------------------- |
+| `content:read`    | Every `GET` request                                                         |
+| `content:write`   | Every other request: books, structure, codex, generation, workflows, images |
+| `books:delete`    | `DELETE /api/books/:id` (with `content:write`)                              |
+| `settings:write`  | `PUT /api/settings` (with `content:write`)                                  |
+| `books:reset`     | `POST /api/books/:bookId/reset` (with `content:write`)                      |
+| `books:ai-policy` | `PUT /api/books/:bookId/ai-policy` (with `content:write`)                   |
+| `books:archive`   | `GET /api/books/:bookId/archive` (with `content:read`)                      |
+
+An entry without `scopes`, and every agent that signs with the shared
+`HERMES_AGENT_AUTH_SECRET`, has `content:read`, `content:write`, `books:delete`
+and `settings:write`: what the bundled plugin's tools call. Resetting a book,
+switching its AI policy and exporting its whole archive belong to the account
+owner; an agent gets them only when its entry lists the scope. An entry with
+`scopes` has exactly the scopes it lists, so
+`"scopes": ["content:read", "content:write"]` also takes away deleting books
+and changing settings, and `["content:read"]` makes a read-only agent. The
+checks apply whether the agent acts for an author or uses its own account.
+Signing out every browser session and deleting preserved import originals stay
+with the owner in all cases. A refused request answers `403` with
+`AGENT_SCOPE_REQUIRED`.
+
+`books` limits the agent to the listed book IDs, in the account it acts for.
+Factory ties each request to a book through the resource in its path (the
+book, or the book that owns the workflow run, codex entry, image, finding,
+review or editorial run), or through the `bookId` in the body of a generation,
+image or workflow launch request. A request for another book, or one that
+cannot be tied to a listed book, answers `403` with `AGENT_BOOK_DENIED`; that
+includes creating a book. Listings (`/api/books`, `/api/books/trash`,
+`/api/books/ai-policies`, `/api/images/list`) show only the listed books, and
+model, prompt and settings reads stay available. Without `books` the agent can
+use every book of the account.
+
+Factory refuses to start using a credential set that names an unknown scope or
+a book ID that is not a positive integer. The provisioning script keeps
+`scopes` and `books` when it rotates a secret; edit the entry to change them
+and restart Factory.
+
 ## ProserAuthor service auth
 
 Stage the same random `FACTORY_AUTH_SECRET` in ProserAuthor and ProserFactory. ProserAuthor must mint short-lived HS256 tokens with `iss=proser-author` and `aud=proser-factory`. `NEXTAUTH_SECRET`/`AUTH_SECRET` are a temporary logged fallback, not the target configuration.

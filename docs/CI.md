@@ -97,7 +97,7 @@ to pass on that exact tag and commit.
 Before tagging, set the `version` in the root and `ProserFactory/package.json`
 files to the release version; the workflow refuses a tag the packages do not
 name. The image records the tag version in `/opt/proser/factory/VERSION`, and
-Factory reports it from `/health`, `GET /api` and the Settings page.
+Factory reports it from `/health` (with the metrics token), `GET /api` and the Settings page.
 
 It builds the image natively for `linux/amd64` on `ubuntu-24.04` and for
 `linux/arm64` on `ubuntu-24.04-arm`. Each architecture checks image layers,

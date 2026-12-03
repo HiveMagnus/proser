@@ -179,8 +179,13 @@ async function buildAuthorizationHeader(expectedIdentity: string | null) {
   // subject comes with it: Factory keys the account on the subject and links
   // it to the relay's account on the first OIDC sign-in.
   const oathweave = providerKey === 'oathweave';
-  const username =
-    providerKey === 'iam' || oathweave ? normalizeIamUsername(rawUsername) : rawUsername;
+  // An Oathweave username is used exactly as issued: dropping what follows an
+  // `@` would let `writer@other.example` reach the account of `writer`.
+  const username = oathweave
+    ? rawUsername.trim().toLowerCase()
+    : providerKey === 'iam'
+      ? normalizeIamUsername(rawUsername)
+      : rawUsername;
   const oathweaveSubject =
     oathweave && typeof user.oathweaveSubject === 'string' && user.oathweaveSubject
       ? user.oathweaveSubject
@@ -281,6 +286,22 @@ function proxyPolicy(pathname: string): {
   if (/^\/api\/(generate|images\/generate)/.test(pathname))
     return { timeoutMs: 5 * 60_000, responseLimit: DEFAULT_PROXY_RESPONSE_LIMIT };
   return { timeoutMs: DEFAULT_PROXY_TIMEOUT_MS, responseLimit: DEFAULT_PROXY_RESPONSE_LIMIT };
+}
+
+/**
+ * Factory content that is not JSON (an HTML or Markdown export, an image, a
+ * package) must never run as a page of the Author origin, where it would act
+ * with the writer's session. It is marked as a download and, for a browser
+ * that shows it anyway, confined to an opaque origin with no script, no
+ * network and no sniffing. The app reads such responses with `fetch` or as
+ * `<img>` sources, which these headers do not affect.
+ */
+function confineRelayedContent(headers: Headers, options: { keepDisposition?: boolean } = {}) {
+  const mediaType = headers.get('content-type')?.split(';', 1)[0]?.trim().toLowerCase() ?? '';
+  if (mediaType === 'application/json' || mediaType.endsWith('+json')) return;
+  headers.set('content-security-policy', "sandbox; default-src 'none'");
+  headers.set('x-content-type-options', 'nosniff');
+  if (!options.keepDisposition) headers.set('content-disposition', 'attachment');
 }
 
 function isPublicProxyRequest(method: string, pathname: string) {
@@ -578,6 +599,7 @@ async function proxy(req: NextRequest) {
             responseHeaders.set('cache-control', 'private, no-store');
             responseHeaders.set('x-content-sha256', publication.sha256);
           }
+          confineRelayedContent(responseHeaders, { keepDisposition: true });
         } else {
           const mediaType = upstream.headers
             .get('content-type')
@@ -604,6 +626,7 @@ async function proxy(req: NextRequest) {
         return response;
       }
 
+      confineRelayedContent(responseHeaders);
       const responseBody = await readBoundedBody(upstream, policy.responseLimit);
       const response = new NextResponse(responseBody, {
         status: upstream.status,

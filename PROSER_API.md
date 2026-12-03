@@ -27,8 +27,8 @@ asset access, revisions, receipts and publication authority.
 
 | Method | Path                   | Purpose                                                                                                                                                         |
 | ------ | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET`  | `/health`              | Process liveness plus database, Redis, revision, and build metadata                                                                                             |
-| `GET`  | `/health/queue`        | Workflow queue counts, workers, latency, failures, and pause state                                                                                              |
+| `GET`  | `/health`              | Liveness and database/Redis status words; version, revision, build and error text only with `X-Metrics-Token`                                                   |
+| `GET`  | `/health/queue`        | Queue status; counts, workers, latency, failures and pause state only with `X-Metrics-Token`                                                                    |
 | `GET`  | `/health/redis`        | Redis connectivity                                                                                                                                              |
 | `GET`  | `/api`                 | API metadata                                                                                                                                                    |
 | `GET`  | `/api/health`          | API-router liveness                                                                                                                                             |
@@ -387,6 +387,8 @@ Server-to-server clients should normally call ProserFactory directly.
 ## Hermes plugin
 
 `ProserFactory/hermes/plugins/proser-api/` registers utility tools for books, exports, bounded context, codex, generation, settings, models, and images, plus Workflow v1 launch/status/control/checkpoint/publication tools.
+
+Agent tokens carry the scopes of their credential. Without an explicit grant an agent cannot call `POST /books/:bookId/reset`, `PUT /books/:bookId/ai-policy` or `GET /books/:bookId/archive` (`403`, `AGENT_SCOPE_REQUIRED`), and a credential can be limited to named scopes and books (`AGENT_BOOK_DENIED`). See [what an agent may do](ProserFactory/deploy/README.md#what-an-agent-may-do).
 
 The retired Factory, Wizard, NovelRun, ReviewRun, quality-scan, and continuity-scan tools are absent. Whole-book work should use `proser_full_book`; review and editing should use the corresponding workflow tools. See `ProserFactory/HERMES_AGENT_PLUGIN.md`.
 

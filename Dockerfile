@@ -38,7 +38,7 @@ ENV NODE_ENV=production \
 COPY --from=build /opt/proser/factory /opt/proser/factory
 COPY ProserFactory/scripts/install-publication-fonts.mjs ./factory/scripts/
 COPY ProserFactory/deploy/document-authority/enforcement.sql ./factory/deploy/document-authority/
-COPY scripts/initialize-compose-database.mjs scripts/init-compose-env.mjs ./factory/scripts/
+COPY scripts/initialize-compose-database.mjs scripts/init-compose-env.mjs scripts/hash-local-password.mjs ./factory/scripts/
 # Debian security updates published after the base image was built (for
 # example linux-pam 1.5.2-6+deb12u3) are applied to the runtime image.
 RUN apt-get update && apt-get upgrade -y --no-install-recommends \

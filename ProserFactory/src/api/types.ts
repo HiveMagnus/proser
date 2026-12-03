@@ -1,5 +1,6 @@
 import { Request } from 'express';
 import type { NovaGrant } from './middleware/novaGrant';
+import type { AgentAuthority } from './middleware/agentAuthority';
 
 // Base API Response type
 export interface StandardErrorObject {
@@ -32,6 +33,8 @@ export interface AuthenticatedRequest extends Request<Record<string, string>> {
     username: string;
   };
   novaGrant?: NovaGrant;
+  /** Set for a request authenticated with an agent token: the scopes and books of its credential. */
+  agentAuthority?: AgentAuthority;
   sharedResourceOperationId?: string;
   session?: unknown;
 }

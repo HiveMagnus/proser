@@ -22,7 +22,52 @@ a newer release. The general procedure (back up, switch the checkout and
 
 ## Unreleased
 
-Nothing yet.
+- **Replace secrets written to old request logs:** earlier releases logged
+  every request header, so existing Factory application logs contain bearer
+  tokens, `INTERNAL_API_SECRET` and `METRICS_TOKEN`. After the new image is
+  running:
+  1. Remove the old log files. In a Compose installation they live inside the
+     Factory and worker containers (`/tmp/proser/backend-*.log`) and go away
+     when the containers are recreated by `up -d`. On a native installation,
+     delete `backend-*.log` under `PROSER_LOG_DIR` (default `/tmp/proser`), and
+     any copies in backups or log collectors.
+  2. Set new values for `INTERNAL_API_SECRET` and `METRICS_TOKEN` in
+     `.env.compose` (for example `openssl rand -hex 32` each), restart the
+     stack, and update whatever scrapes `/api/metrics`.
+  3. Author and agent tokens expire on their own (within 24 hours at most). To
+     end them sooner, also replace `FACTORY_AUTH_SECRET` and the agent secrets;
+     writers stay signed in.
+- **Agents and owner-only actions:** agent tokens can no longer reset a book,
+  change a book's AI policy or export a book's whole archive. Nothing to do if
+  your agents use the bundled Hermes plugin, which calls none of these. For an
+  agent that needs one, add `"scopes"` to its `HERMES_AGENT_CREDENTIALS` entry
+  (the four default scopes plus the extra one, for example
+  `["content:read", "content:write", "books:delete", "settings:write", "books:archive"]`)
+  and restart Factory. See
+  [what an agent may do](ProserFactory/deploy/README.md#what-an-agent-may-do).
+- **Local sign-in behind a reverse proxy:** to give each client its own
+  sign-in limit, add `LOCAL_AUTH_TRUSTED_PROXY_HOPS=1` and
+  `LOCAL_AUTH_TRUSTED_PROXY_PEERS=private` (or the Compose network's CIDR) to
+  `.env.compose` and recreate Author. Check that the proxy sets
+  `X-Forwarded-For` first: Author answers `400` to a trusted proxy that does
+  not. Installations that use Oathweave sign-in, or no proxy, need nothing.
+- **Oathweave usernames containing `@`:** the first Oathweave sign-in now
+  links an earlier account only on an exact username match. If a writer's
+  Oathweave username contains an `@` and they have not yet signed in through
+  Oathweave, their earlier account (stored under the part before the `@`) is
+  not linked and they see an empty library. Check for this before upgrading;
+  writers who have already signed in through Oathweave are unaffected.
+- **Secret warnings:** after starting the new image, run
+  `docker compose --env-file .env.compose logs factory | grep SECURITY:`. Each
+  line names a secret that is shorter than 32 characters or shared between two
+  settings. Replace those values; Factory keeps running meanwhile.
+- **Health detail:** Factory's `/health` no longer includes `version`,
+  `commit`, `build` or dependency error text unless the request sends
+  `X-Metrics-Token`. Update any monitor or script that reads those fields;
+  checks that read `status` or `services.*.status` need no change.
+- **Application log retention:** Factory now removes `backend-*.log` files
+  older than seven days at startup. Set `PROSER_APP_LOG_RETENTION_HOURS` to
+  keep them for longer or shorter.
 
 ## v1.3.0
 

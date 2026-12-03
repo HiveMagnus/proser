@@ -322,6 +322,103 @@ async function claimed(grant: NovaGrant, kind: string, id: string): Promise<bool
   return Boolean(await databaseService.client.novaResourceClaim.findFirst({ where: { kind, resourceId: id, requestId: grant.requestId, caller: grant.caller } }));
 }
 
+/** Workflow routes whose first segment is a launch name, not a run. */
+const workflowLaunchNames = new Set(['full-book', 'quality-review', 'improve-quality', 'guided-improve', 'editorial-optimize']);
+/** Read routes that scope their result by the `bookId` query parameter. */
+const bookQueryReadRoutes = new Set(['/api/images/list', '/api/image/list', '/api/editorial/preferences/export']);
+
+export type RequestBookBinding = {
+  /** The book the request acts on, or '' when it cannot be tied to one. */
+  bookId: string;
+  /** A book-less image the path names, for grants that list the image itself. */
+  imageId?: string;
+  /** A body or query `bookId` disagrees with the path resource or with another supplied value. */
+  conflict: boolean;
+};
+
+/**
+ * The book a request acts on. The resource in the path decides: its book is
+ * read from the database, and a `bookId` in the body or query may only repeat
+ * it. A supplied `bookId` stands in for the resource only where the route has
+ * no resource of its own and acts on that value: the body of a mutation, or
+ * the query of a read route that filters by it. It never stands in for a path
+ * resource that could not be resolved.
+ */
+export async function requestBookBinding(req: AuthenticatedRequest): Promise<RequestBookBinding> {
+  const path = req.originalUrl.split('?')[0] || '';
+  const body = req.body && typeof req.body === 'object' && !Array.isArray(req.body) && !Buffer.isBuffer(req.body) ? req.body as Record<string, unknown> : undefined;
+  const nestedRequest = body?.request && typeof body.request === 'object' && !Array.isArray(body.request) ? body.request as Record<string, unknown> : undefined;
+  const present = (value: unknown): boolean => value !== undefined && value !== null && value !== '';
+  const bodyValues = [body?.bookId, nestedRequest?.bookId].filter(present);
+  const queryValues = [req.query?.bookId].filter(present);
+  const supplied = [...bodyValues, ...queryValues];
+  if (supplied.some((value) => typeof value !== 'string' && typeof value !== 'number')) return { bookId: '', conflict: true };
+  const suppliedIds = supplied.map(String);
+  const bodyBook = bodyValues.length ? String(bodyValues[0]) : '';
+  const queryBook = queryValues.length ? String(queryValues[0]) : '';
+
+  let bookId = '';
+  let namesResource = false;
+  let unboundImageId: string | undefined;
+  const pathBook = path.match(/^\/api\/books\/(\d+)(?:\/|$)/)?.[1];
+  if (pathBook) { bookId = pathBook; namesResource = true; }
+  const runId = path.match(/^\/api\/(?:workflows|editorial-runs)\/([^/]+)/)?.[1];
+  if (runId && !(path.startsWith('/api/workflows/') && workflowLaunchNames.has(runId))) {
+    namesResource = true;
+    if (!bookId) bookId = String((await databaseService.client.workflowRun.findUnique({ where: { id: runId }, select: { bookId: true } }))?.bookId ?? '');
+  }
+  const imageId = path.match(/^\/api\/images?\/(\d+)(?:\/|$)/)?.[1];
+  if (imageId) {
+    namesResource = true;
+    if (!bookId) {
+      const image = await databaseService.client.imageAsset.findUnique({ where: { id: Number(imageId) }, select: { bookId: true } });
+      if (image?.bookId) bookId = String(image.bookId);
+      else unboundImageId = imageId;
+    }
+  }
+  const codexId = path.match(/^\/api\/codex\/(\d+)(?:\/|$)/)?.[1];
+  if (codexId) {
+    namesResource = true;
+    if (!bookId) bookId = String((await databaseService.client.codexEntry.findUnique({ where: { id: Number(codexId) }, select: { bookId: true } }))?.bookId ?? '');
+  }
+  const findingId = path.match(/^\/api\/findings\/([^/]+)/)?.[1];
+  if (findingId) {
+    namesResource = true;
+    if (!bookId) {
+      const finding = await databaseService.client.qualityFinding.findUnique({ where: { id: findingId }, select: { reviewRun: { select: { bookId: true } } } });
+      bookId = String(finding?.reviewRun.bookId ?? '');
+    }
+  }
+  const reviewId = path.match(/^\/api\/reviews\/([^/]+)/)?.[1];
+  if (reviewId) {
+    namesResource = true;
+    if (!bookId) bookId = String((await databaseService.client.qualityReviewRun.findUnique({ where: { id: reviewId }, select: { bookId: true } }))?.bookId ?? '');
+  }
+  const proposalId = path.match(/^\/api\/editorial\/proposals\/([^/]+)/)?.[1];
+  if (proposalId) {
+    namesResource = true;
+    if (!bookId) bookId = String((await databaseService.client.editorialProposal.findUnique({ where: { id: proposalId }, select: { bookId: true } }))?.bookId ?? '');
+  }
+  const editorialRunId = path.match(/^\/api\/(?:editorial\/runs|editorial-runs)\/([^/]+)/)?.[1];
+  if (editorialRunId) {
+    namesResource = true;
+    if (!bookId) bookId = String((await databaseService.client.editorialRun.findUnique({ where: { id: editorialRunId }, select: { bookId: true } }))?.bookId ?? '');
+  }
+  // Resources this check cannot relate to a book: a supplied bookId must not vouch for them.
+  if (/^\/api\/generate\/operations\/[^/]+/.test(path) && !/^\/api\/generate\/operations\/(?:unresolved|lookup)$/.test(path)) namesResource = true;
+  if (/^\/api\/editorial\/(?:profiles|preferences|benchmarks)\/[^/]+/.test(path) && path !== '/api/editorial/preferences/export') namesResource = true;
+
+  const imageBinding = unboundImageId && !bookId ? { imageId: unboundImageId } : {};
+  if (suppliedIds.some((value) => value !== suppliedIds[0])) return { bookId, ...imageBinding, conflict: true };
+  if (bookId) return { bookId, conflict: suppliedIds.length > 0 && suppliedIds[0] !== bookId };
+  if (namesResource) return { bookId: '', ...imageBinding, conflict: false };
+  const read = ['GET', 'HEAD'].includes(req.method);
+  if (read) return { bookId: queryBook && bookQueryReadRoutes.has(path) ? queryBook : '', conflict: false };
+  // Creating a book or importing an archive makes a new book whatever the body says.
+  if (path === '/api/books' || path === '/api/books/archive-imports') return { bookId: '', conflict: false };
+  return { bookId: bodyBook, conflict: false };
+}
+
 export async function requireNovaResource(req: AuthenticatedRequest, grant: NovaGrant): Promise<void> {
   const path = req.originalUrl.split('?')[0] || '';
   if (novaAction(req.method, path, req.body) === 'capabilities.read') return;
@@ -342,33 +439,10 @@ export async function requireNovaResource(req: AuthenticatedRequest, grant: Nova
     if (read || publish) return;
     throw new NovaGrantError('DELEGATED_RESOURCE_DENIED', 'The signed grant permits only the exact workflow status, publication metadata, and final release approval.');
   }
-  const body = req.body as Record<string, unknown> | undefined;
-  const nestedRequest = body?.request && typeof body.request === 'object' && !Array.isArray(body.request) ? body.request as Record<string, unknown> : undefined;
-  const queryBook = typeof req.query?.bookId === 'string' ? req.query.bookId : '';
-  let bookId = String(body?.bookId ?? nestedRequest?.bookId ?? queryBook);
-  const pathBook = path.match(/^\/api\/books\/(\d+)(?:\/|$)/)?.[1];
-  if (pathBook) bookId = pathBook;
-  const runId = path.match(/^\/api\/(?:workflows|editorial-runs)\/([^/]+)/)?.[1];
-  if (!bookId && runId) bookId = String((await databaseService.client.workflowRun.findUnique({ where: { id: runId }, select: { bookId: true } }))?.bookId ?? '');
-  const imageId = path.match(/^\/api\/images\/(\d+)(?:\/|$)/)?.[1];
-  if (!bookId && imageId) {
-    const image = await databaseService.client.imageAsset.findUnique({ where: { id: Number(imageId) }, select: { bookId: true } });
-    if (image?.bookId) bookId = String(image.bookId);
-    else if (resourceAllowed(grant, 'image', imageId) || await claimed(grant, 'image', imageId)) return;
-  }
-  const codexId = path.match(/^\/api\/codex\/(\d+)(?:\/|$)/)?.[1];
-  if (!bookId && codexId) bookId = String((await databaseService.client.codexEntry.findUnique({ where: { id: Number(codexId) }, select: { bookId: true } }))?.bookId ?? '');
-  const findingId = path.match(/^\/api\/findings\/([^/]+)/)?.[1];
-  if (!bookId && findingId) {
-    const finding = await databaseService.client.qualityFinding.findUnique({ where: { id: findingId }, select: { reviewRun: { select: { bookId: true } } } });
-    bookId = String(finding?.reviewRun.bookId ?? '');
-  }
-  const reviewId = path.match(/^\/api\/reviews\/([^/]+)/)?.[1];
-  if (!bookId && reviewId) bookId = String((await databaseService.client.qualityReviewRun.findUnique({ where: { id: reviewId }, select: { bookId: true } }))?.bookId ?? '');
-  const proposalId = path.match(/^\/api\/editorial\/proposals\/([^/]+)/)?.[1];
-  if (!bookId && proposalId) bookId = String((await databaseService.client.editorialProposal.findUnique({ where: { id: proposalId }, select: { bookId: true } }))?.bookId ?? '');
-  const editorialRunId = path.match(/^\/api\/(?:editorial\/runs|editorial-runs)\/([^/]+)/)?.[1];
-  if (!bookId && editorialRunId) bookId = String((await databaseService.client.editorialRun.findUnique({ where: { id: editorialRunId }, select: { bookId: true } }))?.bookId ?? '');
+  const binding = await requestBookBinding(req);
+  if (binding.conflict) throw new NovaGrantError('DELEGATED_RESOURCE_DENIED', 'The request names a book other than the one its resource belongs to.');
+  const bookId = binding.bookId;
+  if (!bookId && binding.imageId && (resourceAllowed(grant, 'image', binding.imageId) || await claimed(grant, 'image', binding.imageId))) return;
   if (bookId) {
     if (resourceAllowed(grant, 'book', bookId) || await claimed(grant, 'book', bookId)) return;
     throw new NovaGrantError('DELEGATED_RESOURCE_DENIED', 'The provider grant does not allow this book or a verified related resource.');
@@ -381,7 +455,8 @@ export async function requireNovaResource(req: AuthenticatedRequest, grant: Nova
     throw new NovaGrantError('DELEGATED_RESOURCE_DENIED', 'The provider grant does not allow creating an unbound resource.');
   }
   // Bounded catalogue routes filter their output; static metadata needs only its exact action.
-  if (path === '/api/books' || path === '/api/images/list' || /^\/api\/(?:editorial\/pass-packs|prompts)(?:\/|$)/.test(path)) return;
+  if (path === '/api/books' || path === '/api/books/trash' || path === '/api/books/ai-policies' || path === '/api/images/list'
+      || /^\/api\/(?:editorial\/pass-packs|prompts)(?:\/|$)/.test(path)) return;
   throw new NovaGrantError('DELEGATED_RESOURCE_DENIED', 'The provider resource cannot be related to this grant.');
 }
 
@@ -402,7 +477,8 @@ export async function claimNovaResource(req: AuthenticatedRequest, kind: string,
 
 export async function novaVisibleBookIds(req: AuthenticatedRequest): Promise<number[] | undefined> {
   const grant = req.novaGrant;
-  if (!grant) return undefined;
+  // An agent credential limited to some books lists only those.
+  if (!grant) return req.agentAuthority?.books ? [...req.agentAuthority.books] : undefined;
   const explicit = [...grant.resources].flatMap((value) => /^book:(\d+)$/.exec(value)?.[1] ?? []).map(Number);
   const owned = await databaseService.client.novaResourceClaim.findMany({ where: { requestId: grant.requestId, caller: grant.caller, kind: 'book' }, select: { resourceId: true }, take: 256 });
   return [...new Set([...explicit, ...owned.map((item) => Number(item.resourceId)).filter(Number.isSafeInteger)])];
@@ -410,7 +486,7 @@ export async function novaVisibleBookIds(req: AuthenticatedRequest): Promise<num
 
 export async function novaVisibleResourceIds(req: AuthenticatedRequest, kind: 'image'): Promise<number[] | undefined> {
   const grant = req.novaGrant;
-  if (!grant) return undefined;
+  if (!grant) return req.agentAuthority?.books ? [] : undefined;
   const explicit = [...grant.resources].flatMap((value) => new RegExp(`^${kind}:(\\d+)$`).exec(value)?.[1] ?? []).map(Number);
   const owned = await databaseService.client.novaResourceClaim.findMany({ where: { requestId: grant.requestId, caller: grant.caller, kind }, select: { resourceId: true }, take: 256 });
   return [...new Set([...explicit, ...owned.map((item) => Number(item.resourceId)).filter(Number.isSafeInteger)])];

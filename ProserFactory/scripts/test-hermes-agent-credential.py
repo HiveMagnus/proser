@@ -79,6 +79,14 @@ class CredentialHelperTest(unittest.TestCase):
         self.assertEqual(json.loads(self.credentials.read_text())['service:hermes-agent:a'],
                          {'secret': 'd' * 64, 'owners': ['iam:author']})
 
+    def test_reprovisioning_keeps_scopes_and_books_without_an_owner_list(self):
+        self.provision('service:hermes-agent:a', 'e' * 64)
+        limited = {'secret': 'e' * 64, 'scopes': ['content:read'], 'books': [12]}
+        self.credentials.write_text(json.dumps({'service:hermes-agent:a': limited}))
+        self.provision('service:hermes-agent:a', 'f' * 64)
+        self.assertEqual(json.loads(self.credentials.read_text())['service:hermes-agent:a'],
+                         {'secret': 'f' * 64, 'scopes': ['content:read'], 'books': [12]})
+
     def test_refuses_a_secret_another_agent_or_the_shared_secret_uses(self):
         self.provision('service:hermes-agent:a', 'e' * 64)
         with self.assertRaises(SystemExit):

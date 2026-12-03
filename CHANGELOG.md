@@ -6,6 +6,138 @@ are in the [Compose guide](docs/COMPOSE.md#upgrades-and-recovery).
 
 ## Unreleased
 
+### Security
+
+- Dependencies with published advisories are updated through the pinned
+  overrides: `ws` 8.23.0 (memory exhaustion through unbounded automatic pong
+  responses; Factory uses it through its headless browser client),
+  `minimatch` 11.0.9, `glob` 14.0.7 and `cross-spawn` 7.1.2 (development and
+  build tooling). `npm audit` in Factory and `pnpm audit` in Author report no
+  known vulnerabilities again.
+- Factory's request log no longer stores credentials. The values of
+  `Authorization`, `Proxy-Authorization`, `Cookie`, `Set-Cookie`,
+  `X-Internal-Secret`, `X-Metrics-Token`, `X-API-Key`, `API-Key` and any header
+  whose name contains `secret`, `token`, `password` or `credential` are written
+  as `[Redacted]`, in the completed-request line and in any other log call that
+  passes a request or its headers. The application log (`backend-YYYYMMDD.log`
+  under `PROSER_LOG_DIR`) and the prompt log are created readable by the
+  service account only (`0600`), and application logs older than
+  `PROSER_APP_LOG_RETENTION_HOURS` (default 168, seven days) are removed at
+  startup, as prompt logs already were. Prompt-log retention now also runs on
+  the first start of a day.
+- Upgrade note: earlier releases wrote every request header to the application
+  log, so existing `backend-*.log` files hold bearer tokens,
+  `INTERNAL_API_SECRET` and `METRICS_TOKEN` in plain text. After upgrading,
+  remove the old log files and replace both secrets; steps are in
+  [UPGRADING.md](UPGRADING.md#unreleased).
+- Agent tokens no longer carry the account owner's full authority. Resetting a
+  book (`POST /api/books/:bookId/reset`), changing its AI policy
+  (`PUT /api/books/:bookId/ai-policy`) and exporting its whole archive
+  (`GET /api/books/:bookId/archive`) now belong to the owner: an agent token,
+  whether it acts for an author or uses its own account, and a Nova service
+  principal are answered `403` with `AGENT_SCOPE_REQUIRED`. An agent that
+  needs one of them gets it from a new optional `scopes` list on its entry in
+  `HERMES_AGENT_CREDENTIALS` (`books:reset`, `books:ai-policy`,
+  `books:archive`). The same list can narrow an agent to `content:read`, or to
+  reading and writing without `books:delete` and `settings:write`, and a new
+  optional `books` list limits an agent to named book IDs. Existing entries
+  need no change: without the new fields an agent keeps reading, writing,
+  publishing, deleting a book and changing settings, which is everything the
+  bundled Hermes plugin calls. The provisioning script keeps `scopes` and
+  `books` when it rotates a secret. See
+  [what an agent may do](ProserFactory/deploy/README.md#what-an-agent-may-do).
+- Upgrade note: an agent that called book reset, the AI-policy switch or the
+  archive export directly must have the matching scope added to its credential
+  entry. Agents that sign with the shared `HERMES_AGENT_AUTH_SECRET` cannot be
+  given scopes; move them to `HERMES_AGENT_CREDENTIALS` first.
+- Local password sign-in can no longer be locked by someone who only knows the
+  username. Author used to refuse every attempt on an account, including the
+  correct password, once five failed attempts for it had arrived from any
+  address. The refusing limit is now kept per client address and per (address,
+  account) pair, and only failed attempts count. Failures from other addresses
+  add a 1.5 second wait to attempts on that account and never refuse a correct
+  password. `compose.yml` now passes `LOCAL_AUTH_TRUSTED_PROXY_HOPS` and
+  `LOCAL_AUTH_TRUSTED_PROXY_PEERS` to Author.
+- Upgrade note: behind a reverse proxy every client reaches Author from the
+  proxy's address and shares one sign-in limit until the proxy is trusted. Set
+  `LOCAL_AUTH_TRUSTED_PROXY_HOPS=1` and `LOCAL_AUTH_TRUSTED_PROXY_PEERS` as
+  described in
+  [the Compose guide](docs/COMPOSE.md#access-from-another-machine). Both are
+  off by default and installations that leave them unset behave as before.
+- The first Oathweave sign-in links an existing account only when the
+  Oathweave username matches it exactly. Author used to drop everything after
+  an `@` in `preferred_username`, so an Oathweave user named
+  `writer@other.example` was given the handle `iam:writer` and, on a first
+  sign-in, the not-yet-linked account of `writer`. Author now sends the
+  username as issued (trimmed, lower-cased), and Factory links only the
+  account whose handle is exactly `iam:<username>`. Accounts already linked
+  resolve by Oathweave subject and are unaffected.
+- Upgrade note: a writer whose Oathweave username contains an `@`, and who has
+  not signed in through Oathweave yet, is no longer linked to the earlier
+  account stored under the part before the `@`. That writer gets a new, empty
+  account and Factory logs `using a separate account`. Linking the earlier
+  account then needs an operator change to `users.oathweave_subject`.
+- Factory honours the `ownerGithubId` claim only on agent tokens, where the
+  owner allowlist has checked it, and never matches an agent token to an
+  existing account by username or email while
+  `ALLOW_LEGACY_IDENTITY_RECONCILIATION=true`. With that migration flag on, an
+  agent host could name a writer in its `username` claim and take over the
+  writer's account.
+- Factory checks its secrets at startup and writes a `SECURITY:` warning to
+  its log and to standard error (visible in `docker compose logs factory`) for
+  each of `FACTORY_AUTH_SECRET`, `INTERNAL_API_SECRET`, `METRICS_TOKEN`,
+  `HERMES_AGENT_AUTH_SECRET`, `NEXTAUTH_SECRET`, `AUTH_SECRET` and the
+  per-agent secrets that is shorter than 32 characters, and for any two that
+  hold the same value. An agent secret equal to `FACTORY_AUTH_SECRET`, for
+  example, would let that agent host sign in as any writer. The messages name
+  the settings and never print a value. Factory still starts; a later release
+  may refuse to. Values written by `scripts/init-compose-env.mjs` pass.
+- Local password sign-in accepts a hashed password. Set
+  `LOCAL_AUTH_PASSWORD_HASH` to the line printed by
+  `scripts/hash-local-password.mjs` (scrypt, also runnable from the image) and
+  remove `LOCAL_AUTH_PASSWORD`, so the environment file no longer holds the
+  password. Installations that keep `LOCAL_AUTH_PASSWORD` sign in exactly as
+  before; when both are set the hash decides and Author logs that the plain
+  value is ignored. See the
+  [Author environment guide](ProserAuthor/docs/ENVIRONMENT.md).
+- Factory's `/health`, `/health/queue` and `/health/redis` answer callers
+  without credentials with status words only. The release version, revision,
+  build, queue counts and the error text of a failing database or Redis are
+  returned only when the request carries `X-Metrics-Token`. The `status` field
+  and `services.database.status` / `services.redis.status` are unchanged, so
+  liveness probes keep working.
+- Upgrade note: a script that read `version` or `commit` from `/health` must
+  send the metrics token
+  (`curl -H "x-metrics-token: $METRICS_TOKEN" …/health`); the release smoke
+  scripts do. The Settings page still shows the version.
+- `GET /api/models/settings` and `GET /api/models/status` no longer tell an
+  agent token the address of the inference backend. Agents receive the model
+  and `hostConfigured: true`, as Nova service principals already did. Writers
+  signed in through Author still see the address on the Settings page.
+- Author's `/api/*` proxy no longer lets Factory content render as a page of
+  the Author origin. Responses that are not JSON or an event stream (HTML and
+  Markdown exports, images, packages, publication downloads) are sent with
+  `Content-Disposition: attachment`,
+  `Content-Security-Policy: sandbox; default-src 'none'` and
+  `X-Content-Type-Options: nosniff`. An HTML export or an SVG image opened
+  directly at its `/api/...` address used to run in the app's origin with the
+  writer's session. In-app export, preview and images read these responses
+  with `fetch` or as image sources and are unchanged.
+- Upgrade note: opening an `/api/...` export or image address directly in the
+  browser now downloads the file, and Factory's Swagger page is no longer
+  usable through Author (`/api/docs`); open it on the Factory port instead.
+- A Nova service-principal request is bound to the book its path resource
+  belongs to. Factory used to accept a `bookId` from the body or query ahead of
+  the workflow run, codex entry, image, finding, review or editorial run named
+  in the path, so a signed grant for one book could reach those resources of
+  another book of the same owner, and some account-wide reads. A supplied
+  `bookId` that disagrees with the path resource, or with another supplied
+  value, is now refused with `DELEGATED_RESOURCE_DENIED`. For a
+  service-principal request the trash and AI-policy listings contain only the
+  books its grant covers. Requests that send no `bookId`, or the correct one,
+  are unchanged. See
+  [Nova provider grants](ProserFactory/docs/NOVA_PROVIDER_GRANTS.md).
+
 ### Changed
 
 - Factory uses `@hivemagnus/canvas-word-codec` 1.3.0 (was 1.1.0) for Word

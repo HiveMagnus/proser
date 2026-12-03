@@ -20,6 +20,10 @@ stable user ID.
   drafts and settings stay where they are. Drafts kept in the browser stay
   available too, because the relay already used the Oathweave user ID as the
   session user.
+  The username must match exactly (ignoring case). Proser uses
+  `preferred_username` as Oathweave issued it and no longer drops what follows
+  an `@`, so `writer@other.example` never links the account of `writer`; that
+  user gets a separate account.
 - **Later sign-ins** resolve by `sub`, so a username renamed in Oathweave
   still reaches the same account.
 - **New writers** get a new account.

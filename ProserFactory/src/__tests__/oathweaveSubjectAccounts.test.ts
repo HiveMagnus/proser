@@ -67,6 +67,27 @@ describe('Oathweave OIDC accounts', () => {
     expect(audits.map((row) => row.metadata)).toEqual([{ action: 'oathweave-link' }]);
   });
 
+  it('does not link an account to a username that only matches up to an @', async () => {
+    const username = `${PREFIX}exact`;
+    await createBook(relayToken(username), 'Exact manuscript');
+    const relayUser = await prisma().user.findUniqueOrThrow({ where: { githubId: `iam:${username}` } });
+
+    // Another Oathweave user whose username starts with the same name.
+    const other = await books(oidcToken(`${username}@other.example`, `${PREFIX}subject-lookalike`));
+    expect(other.status).toBe(200);
+    expect(titles(other)).not.toContain('Exact manuscript');
+    // A token whose handle and username disagree links nothing either.
+    const mismatched = await books(authorToken({ sub: `iam:${username}`, githubId: `iam:${username}`, username: `${username}@other.example`, oathweaveSubject: `${PREFIX}subject-mismatch` }));
+    expect(mismatched.status).toBe(200);
+    expect(titles(mismatched)).not.toContain('Exact manuscript');
+    expect((await prisma().user.findUniqueOrThrow({ where: { id: relayUser.id } })).oathweaveSubject).toBeNull();
+
+    // The writer with exactly that username still links on first sign-in.
+    const writer = await books(oidcToken(username, `${PREFIX}subject-exact`));
+    expect(titles(writer)).toContain('Exact manuscript');
+    expect((await prisma().user.findUniqueOrThrow({ where: { id: relayUser.id } })).oathweaveSubject).toBe(`${PREFIX}subject-exact`);
+  });
+
   it('keys later sign-ins on the subject even after the Oathweave username changes', async () => {
     const username = `${PREFIX}before-rename`;
     const subject = `${PREFIX}subject-rename`;

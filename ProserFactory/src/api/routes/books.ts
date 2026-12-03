@@ -18,6 +18,8 @@ import { NotesController } from '../controllers/notes';
 import { ExportController } from '../controllers/export';
 import { ExportArtifactsController } from '../controllers/exportArtifacts';
 import { authenticateRequest } from '../middleware/auth';
+import { novaVisibleBookIds } from '../middleware/novaGrant';
+import { requireOwnerOrAgentScope } from '../middleware/agentAuthority';
 import { expensiveRouteLimit } from '../middleware/expensiveRouteLimit';
 import { ownedBookBudget } from '../middleware/ownedBookBudget';
 import { generationRateLimit } from '../contracts/routeLimits';
@@ -49,13 +51,18 @@ router.get('/', BooksController.getBooks);
 // GET /api/books/trash - Deleted books that can be restored
 router.get('/trash', async (req, res) => {
   res.setHeader('Cache-Control', 'private, no-store');
-  respondSuccess(res, { books: await booksService.listDeletedBooks(req.user!.id) });
+  // A caller limited to some books sees only those in the listing.
+  const visibleIds = await novaVisibleBookIds(req);
+  const books = await booksService.listDeletedBooks(req.user!.id);
+  respondSuccess(res, { books: visibleIds ? books.filter((book) => visibleIds.includes(book.id)) : books });
 });
 
 // GET /api/books/ai-policies - The user's books with AI switched off
 router.get('/ai-policies', async (req, res) => {
   res.setHeader('Cache-Control', 'private, no-store');
-  respondSuccess(res, { aiDisabledBookIds: await listAiDisabledBookIds(req.user!.id) });
+  const visibleIds = await novaVisibleBookIds(req);
+  const aiDisabledBookIds = await listAiDisabledBookIds(req.user!.id);
+  respondSuccess(res, { aiDisabledBookIds: visibleIds ? aiDisabledBookIds.filter((id) => visibleIds.includes(id)) : aiDisabledBookIds });
 });
 
 // POST /api/books - Create new book
@@ -80,6 +87,7 @@ router.put('/:id',
 
 // DELETE /api/books/:id - Delete book
 router.delete('/:id',
+  requireOwnerOrAgentScope('books:delete'),
   zParams(idParams),
   BooksController.deleteBook
 );
@@ -306,6 +314,7 @@ router.get('/:bookId/ai-policy',
   });
 
 router.put('/:bookId/ai-policy',
+  requireOwnerOrAgentScope('books:ai-policy'),
   zParams(bookIdParams),
   zBody(bookAiPolicyBody),
   async (req, res) => {
@@ -344,6 +353,7 @@ router.get('/:bookId/creative-package',
 
 // GET /api/books/:bookId/archive - Portable archive of the whole book
 router.get('/:bookId/archive',
+  requireOwnerOrAgentScope('books:archive'),
   zParams(bookIdParams),
   ownedBookBudget({ source: 'params', required: true }),
   expensiveRouteLimit('bookArchive'),
@@ -406,6 +416,7 @@ router.get('/:bookId/prose/quality',
 
 // Reset all generated content (workflows, revisions, memory, skills, structure)
 router.post('/:bookId/reset',
+  requireOwnerOrAgentScope('books:reset'),
   zParams(bookIdParams),
   ownedBookBudget({ source: 'params', required: true }),
   expensiveRouteLimit('bookReset'),

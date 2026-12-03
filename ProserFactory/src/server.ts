@@ -12,6 +12,9 @@ import pinoHttp from 'pino-http';
 import dotenv from 'dotenv';
 import apiRouter from './api';
 import logger from './lib/logger';
+import { requestLogSerializers } from './lib/logger/requestRedaction';
+import { secretConfigurationWarnings } from './operations/secretConfiguration';
+import { metricsTokenMatches } from './api/middleware/metricsAuth';
 import { errorHandler } from './lib/errors';
 import redis from './lib/redis';
 import { databaseService } from './lib/database';
@@ -39,6 +42,13 @@ export function isLoopbackOrigin(origin: string): boolean {
   } catch {
     return false;
   }
+}
+
+/** True when the request carries the configured metrics token: the caller may see health detail. */
+export function healthDetailAllowed(req: express.Request): boolean {
+  const expected = process.env.METRICS_TOKEN?.trim();
+  const supplied = req.headers['x-metrics-token'];
+  return Boolean(expected) && typeof supplied === 'string' && metricsTokenMatches(supplied, expected!);
 }
 
 export function createApp() {
@@ -78,6 +88,8 @@ export function createApp() {
   });
   app.use(pinoHttp({
     logger,
+    // Bearer tokens and static secrets arrive in headers; log the request without them.
+    serializers: requestLogSerializers,
     // Reduce noise in tests: disable autoLogging when running under Jest
     autoLogging: process.env.NODE_ENV === 'test' ? false : {
       // Ignore very noisy endpoints like health/readiness/status routes
@@ -102,32 +114,43 @@ export function createApp() {
     },
   }));
 
+  // The health routes need no sign-in, so they answer with status words only.
+  // Version, revision, queue counts and dependency error text are added for a
+  // caller that presents the metrics token.
   app.get('/health', async (req, res) => {
+    const detailed = healthDetailAllowed(req);
     let redisHealth: { status: string; error?: string } = { status: 'disabled' };
     try { const pong = await redis.ping(); redisHealth = { status: pong === 'PONG' ? 'healthy' : 'unhealthy' }; }
     catch (error) { redisHealth = { status: 'unhealthy', error: (error as Error).message }; }
     const dbHealth = await databaseService.healthCheck();
-    const health = {
+    const isHealthy = dbHealth.status === 'healthy' && redisHealth.status === 'healthy';
+    res.set('Cache-Control', 'no-store');
+    res.status(isHealthy ? 200 : 503).json(detailed ? {
       status: 'ok',
       timestamp: new Date().toISOString(),
       version: PROSER_VERSION,
       commit: CONFIG.GIT_COMMIT || CONFIG.COMMIT_SHA || undefined,
       build: CONFIG.BUILD_ID,
       services: { database: dbHealth, redis: redisHealth }
-    };
-    const isHealthy = dbHealth.status === 'healthy' && redisHealth.status === 'healthy';
-    res.status(isHealthy ? 200 : 503).json(health);
+    } : {
+      status: 'ok',
+      timestamp: new Date().toISOString(),
+      services: { database: { status: dbHealth.status }, redis: { status: redisHealth.status } }
+    });
   });
 
   // Optional: basic queue health (does not alter behavior)
   app.get('/health/queue', async (req, res) => {
+    const detailed = healthDetailAllowed(req);
+    res.set('Cache-Control', 'no-store');
     if (!isBullmqEnabled()) {
       return res.json({ status: 'disabled' });
     }
     try {
       const workflowQ = getWorkflowQueue();
-  const counts = await workflowQ.getJobCounts('waiting', 'active', 'completed', 'failed', 'delayed', 'paused');
-  const paused = await workflowQ.isPaused().catch(() => false);
+      const counts = await workflowQ.getJobCounts('waiting', 'active', 'completed', 'failed', 'delayed', 'paused');
+      const paused = await workflowQ.isPaused().catch(() => false);
+      if (!detailed) return res.json({ status: 'ok' });
       // Workers running (best-effort)
       let workers = 0;
       try {
@@ -152,15 +175,17 @@ export function createApp() {
       const denom = failed + completed;
       const failureRate = denom > 0 ? failed / denom : 0;
 
-  return res.json({ status: 'ok', workflows: { counts, workers, latencyMsP50, failureRate, paused } });
+      return res.json({ status: 'ok', workflows: { counts, workers, latencyMsP50, failureRate, paused } });
     } catch (error) {
-      return res.status(503).json({ status: 'unhealthy', error: (error as Error).message });
+      return res.status(503).json({ status: 'unhealthy', ...(detailed ? { error: (error as Error).message } : {}) });
     }
   });
 
   app.get('/health/redis', async (req, res) => {
+    const detailed = healthDetailAllowed(req);
+    res.set('Cache-Control', 'no-store');
     try { await redis.ping(); res.json({ status: 'redis connected' }); }
-    catch (error) { const errorMessage = error instanceof Error ? error.message : 'Unknown error'; res.status(503).json({ status: 'redis disconnected', error: errorMessage }); }
+    catch (error) { const errorMessage = error instanceof Error ? error.message : 'Unknown error'; res.status(503).json({ status: 'redis disconnected', ...(detailed ? { error: errorMessage } : {}) }); }
   });
 
   app.use('/api', apiRouter);
@@ -176,6 +201,11 @@ export async function startServer(port: number | string = process.env.PORT || 30
   hermesAgentCredentials(); // Refuse to start on a malformed per-agent credential set.
   const inferenceWarning = inferenceKeyWarning(CONFIG);
   if (inferenceWarning) logger.warn(inferenceWarning);
+  for (const warning of secretConfigurationWarnings()) {
+    logger.warn(`SECURITY: ${warning}`);
+    // Also on stderr, where `docker compose logs` and the journal show it.
+    process.stderr.write(`SECURITY: ${warning}\n`);
+  }
   await databaseService.connect();
   logger.info('Database connection established');
   try { await redis.ping(); logger.info('Redis connection verified'); } catch { logger.warn('Redis not available, continuing without caching'); }

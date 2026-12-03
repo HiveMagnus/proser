@@ -13,6 +13,7 @@ import { NovaGrantError } from './novaGrant';
 import { withDocumentMutationContext } from '@/services/documentMutationContext';
 import { refuseAiRequestForDisabledBook } from '@/lib/ai/bookAiPolicy';
 import { beginSharedResourceMutation, SharedResourceError } from '../../services/sharedResourceService';
+import { AgentAuthorityError, DEFAULT_AGENT_SCOPES, enforceAgentAuthority, isAgentScope, type AgentAuthority, type AgentScope } from './agentAuthority';
 
 /** Constant-time secret comparison to avoid leaking length or content via timing. */
 function secretsMatch(supplied: string, expected: string): boolean {
@@ -38,6 +39,10 @@ export interface HermesAgentCredential {
   secret: string;
   /** Owners this agent may act for. Null defers to HERMES_AGENT_ALLOWED_OWNER_GITHUB_IDS. */
   owners: Set<string> | null;
+  /** What this agent may do. Null means the default agent scopes. */
+  scopes: ReadonlySet<AgentScope> | null;
+  /** Book IDs this agent is limited to. Null means every book of the account it acts for. */
+  books: ReadonlySet<number> | null;
 }
 
 const MINIMUM_AGENT_SECRET_LENGTH = 32;
@@ -51,7 +56,9 @@ let cachedAgentCredentials: { source: string; credentials: Map<string, HermesAge
  *
  * HERMES_AGENT_CREDENTIALS holds a JSON object, or HERMES_AGENT_CREDENTIALS_FILE
  * names a file that does: {"service:agent-a": "<secret>",
- * "service:agent-b": {"secret": "<secret>", "owners": ["iam:author"]}}.
+ * "service:agent-b": {"secret": "<secret>", "owners": ["iam:author"],
+ * "scopes": ["content:read"], "books": [12]}}. `scopes` and `books` are
+ * optional and narrow what the agent may do and which books it may use.
  * A malformed value throws: falling back to the shared secret would silently
  * widen what each host can do.
  */
@@ -66,7 +73,7 @@ export function hermesAgentCredentials(environment: NodeJS.ProcessEnv = process.
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('HERMES_AGENT_CREDENTIALS must be a JSON object');
     const secrets = new Set<string>();
     for (const [identity, value] of Object.entries(parsed)) {
-      const entry = typeof value === 'string' ? { secret: value } : value as { secret?: unknown; owners?: unknown };
+      const entry = typeof value === 'string' ? { secret: value } : value as { secret?: unknown; owners?: unknown; scopes?: unknown; books?: unknown };
       const secret = entry && typeof entry === 'object' ? entry.secret : undefined;
       if (!identity.trim() || identity !== identity.trim()) throw new Error('HERMES_AGENT_CREDENTIALS contains an invalid agent identity');
       if (typeof secret !== 'string' || secret.length < MINIMUM_AGENT_SECRET_LENGTH) throw new Error(`HERMES_AGENT_CREDENTIALS secret for ${identity} must be at least ${MINIMUM_AGENT_SECRET_LENGTH} characters`);
@@ -74,7 +81,16 @@ export function hermesAgentCredentials(environment: NodeJS.ProcessEnv = process.
       secrets.add(secret);
       const owners = entry.owners;
       if (owners !== undefined && (!Array.isArray(owners) || owners.some((owner) => typeof owner !== 'string' || !owner.trim()))) throw new Error(`HERMES_AGENT_CREDENTIALS owners for ${identity} must be a list of identities`);
-      credentials.set(identity, { secret, owners: owners === undefined ? null : new Set((owners as string[]).map((owner) => owner.trim())) });
+      const scopes = entry.scopes;
+      if (scopes !== undefined && (!Array.isArray(scopes) || scopes.some((scope) => !isAgentScope(scope)))) throw new Error(`HERMES_AGENT_CREDENTIALS scopes for ${identity} must be a list of known scopes`);
+      const books = entry.books;
+      if (books !== undefined && (!Array.isArray(books) || books.some((book) => !Number.isSafeInteger(book) || (book as number) < 1))) throw new Error(`HERMES_AGENT_CREDENTIALS books for ${identity} must be a list of book IDs`);
+      credentials.set(identity, {
+        secret,
+        owners: owners === undefined ? null : new Set((owners as string[]).map((owner) => owner.trim())),
+        scopes: scopes === undefined ? null : new Set(scopes as AgentScope[]),
+        books: books === undefined ? null : new Set(books as number[]),
+      });
     }
   }
   cachedAgentCredentials = { source: raw, credentials };
@@ -149,6 +165,9 @@ function allowedHermesOwnerGithubIds(): Set<string> {
       .filter(Boolean),
   );
 }
+
+/** What the agent credential behind a verified Hermes token may do. */
+const agentAuthorities = new WeakMap<BackendTokenPayload, AgentAuthority>();
 
 let warnedLegacyBackendSecret = false;
 
@@ -309,6 +328,7 @@ function verifyBearerToken(req: Request): BackendTokenPayload | null {
   if (payload.ownerGithubId && !allowedOwners.has(payload.ownerGithubId)) {
     throw new jwt.JsonWebTokenError('Hermes agent owner delegation is not allowed');
   }
+  agentAuthorities.set(payload, { scopes: dedicated?.scopes ?? DEFAULT_AGENT_SCOPES, books: dedicated?.books ?? null });
   return fromSource(payload, 'hermes');
 }
 
@@ -396,8 +416,12 @@ async function setAuthenticatedIdentity(req: AuthenticatedRequest, payload: Back
   const actorUserId = await ensureUserExists(payload);
   if (actorUserId === null || !Number.isFinite(actorUserId)) return false;
   await assertSessionNotRevoked(payload, actorUserId);
+  const agentAuthority = agentAuthorities.get(payload);
+  if (agentAuthority) req.agentAuthority = agentAuthority;
 
-  if (!payload.ownerGithubId) {
+  // Acting for another account is an agent ability: only a verified agent
+  // token, whose owner claim passed its allowlist, may name an owner.
+  if (!payload.ownerGithubId || tokenSources.get(payload) !== 'hermes') {
     setUserFromToken(req, payload, actorUserId);
     return true;
   }
@@ -426,7 +450,9 @@ function isUniqueConstraintError(error: unknown): boolean {
  * Resolve an Oathweave OIDC session to its account, keyed on the Oathweave
  * subject. The first OIDC sign-in links the account the former password relay
  * created for the same username (`iam:<username>`), which keeps its handle so
- * existing sessions and agent delegations still reach it. A username whose account is
+ * existing sessions and agent delegations still reach it. The username must
+ * match exactly: Author sends it as Oathweave issued it, so `name@host` never
+ * links the account of `name`. A username whose account is
  * already linked to another subject (a renamed or reused Oathweave username) is
  * never handed over: that subject gets an account of its own.
  */
@@ -450,7 +476,10 @@ async function ensureOathweaveUser(payload: BackendTokenPayload, identity: Resol
     if (bySubject) return resolved(bySubject);
 
     const byHandle = identity.githubId ? await prisma.user.findUnique({ where: { githubId: identity.githubId } }) : null;
-    if (byHandle && byHandle.oathweaveSubject === null) {
+    // Only the account whose handle is exactly `iam:<username>` for the
+    // username in this token is linked; a near match never is.
+    const exactHandle = identity.githubId === `iam:${identity.username.trim().toLowerCase()}`;
+    if (byHandle && byHandle.oathweaveSubject === null && exactHandle) {
       // The link and its audit record commit together, for the suite audit export.
       const linked = await prisma.$transaction(async (tx) => {
         const result = await tx.user.updateMany({ where: { id: byHandle.id, oathweaveSubject: null }, data: { oathweaveSubject: subject } });
@@ -467,7 +496,7 @@ async function ensureOathweaveUser(payload: BackendTokenPayload, identity: Resol
 
     const githubId = byHandle || !identity.githubId ? `oathweave:${subject}` : identity.githubId;
     if (byHandle) {
-      logger.warn({ existingUserId: byHandle.id, githubId: byHandle.githubId }, 'Oathweave username belongs to an account linked to another subject; using a separate account');
+      logger.warn({ existingUserId: byHandle.id, githubId: byHandle.githubId }, 'Oathweave username belongs to an account linked to another subject, or is not an exact match; using a separate account');
     }
     try {
       const created = await prisma.$transaction(async (tx) => {
@@ -550,7 +579,9 @@ async function ensureUserExists(payload: BackendTokenPayload): Promise<number | 
     // authenticated identifiers, so matching on them lets one identity claim
     // another account. It stays off unless an operator enables it for a
     // supervised migration window.
-    const reconcileLegacyIdentity = process.env.ALLOW_LEGACY_IDENTITY_RECONCILIATION === 'true';
+    // Agent tokens are never reconciled: their username claim is chosen by
+    // the agent host and must not select a person's account.
+    const reconcileLegacyIdentity = process.env.ALLOW_LEGACY_IDENTITY_RECONCILIATION === 'true' && tokenSources.get(payload) !== 'hermes';
     let legacyUser = !reconcileLegacyIdentity
       ? null
       : username
@@ -689,6 +720,7 @@ export const authenticateRequest = async (
         return;
       }
       logger.debug({ userId: req.user?.id, actorGithubId: req.authActor?.githubId }, 'User authenticated via JWT');
+      await enforceAgentAuthority(req);
       authenticatedNext();
       return;
     }
@@ -707,6 +739,10 @@ export const authenticateRequest = async (
     }
     if (error instanceof SharedResourceError) {
       respondError(res, ErrorCodes.CONFLICT, error.message, 409, { code: error.code });
+      return;
+    }
+    if (error instanceof AgentAuthorityError) {
+      respondError(res, ErrorCodes.FORBIDDEN, error.message, 403, { code: error.code });
       return;
     }
     if (error instanceof SessionRevokedError) {

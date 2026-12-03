@@ -47,8 +47,32 @@ describe('settings routes', () => {
     expect(res.body.data.version).toBe(manifest.version);
     expect(res.body.data).toHaveProperty('revision');
 
-    const health = await request(app).get('/health');
-    expect(health.body.version).toBe(manifest.version);
+    // Health reports the version only to a caller holding the metrics token.
+    const previousToken = process.env.METRICS_TOKEN;
+    process.env.METRICS_TOKEN = 'fixture-metrics-token-for-health-detail';
+    try {
+      const health = await request(app).get('/health').set('x-metrics-token', 'fixture-metrics-token-for-health-detail');
+      expect(health.body.version).toBe(manifest.version);
+      expect(health.body.services.database.status).toBe('healthy');
+
+      for (const headers of [{}, { 'x-metrics-token': 'fixture-wrong-token' }] as Array<Record<string, string>>) {
+        const anonymous = await request(app).get('/health').set(headers);
+        expect(anonymous.status).toBe(200);
+        expect(Object.keys(anonymous.body).sort()).toEqual(['services', 'status', 'timestamp']);
+        expect(anonymous.body.services).toEqual({ database: { status: 'healthy' }, redis: { status: 'healthy' } });
+        expect(JSON.stringify(anonymous.body)).not.toContain(manifest.version);
+      }
+      const queue = await request(app).get('/health/queue');
+      expect(Object.keys(queue.body)).toEqual(['status']);
+      expect((await request(app).get('/health/redis')).body).toEqual({ status: 'redis connected' });
+
+      // Without a configured token nobody gets the detail, whatever they send.
+      delete process.env.METRICS_TOKEN;
+      const unconfigured = await request(app).get('/health').set('x-metrics-token', '');
+      expect(unconfigured.body).not.toHaveProperty('version');
+    } finally {
+      if (previousToken === undefined) delete process.env.METRICS_TOKEN; else process.env.METRICS_TOKEN = previousToken;
+    }
   });
 
   it('persists profile and writing settings by user', async () => {

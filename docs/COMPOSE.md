@@ -86,6 +86,28 @@ the full HTTPS origin users open, including a port when applicable. Recreate
 Author with the same Compose files so Auth.js uses the new origin. If sign-in
 returns users to localhost, check this value first.
 
+With local password sign-in behind that reverse proxy, also tell Author which
+proxy to trust, so its sign-in limits count each client's own address. Without
+this every visitor appears to come from the proxy and shares one limit.
+
+```dotenv
+# One proxy in front of Author; it reaches the container from the Docker host.
+LOCAL_AUTH_TRUSTED_PROXY_HOPS=1
+LOCAL_AUTH_TRUSTED_PROXY_PEERS=private
+```
+
+`LOCAL_AUTH_TRUSTED_PROXY_PEERS` lists the addresses allowed to supply
+`X-Forwarded-For`: IP addresses, CIDR ranges, or the named ranges `loopback`,
+`private` and `linklocal`. A proxy on the Docker host reaches Author from the
+Compose network's gateway, a private address, so `private` or that network's
+CIDR fits. `LOCAL_AUTH_TRUSTED_PROXY_HOPS` is the number of proxies in the
+chain. The proxy must set `X-Forwarded-For` itself, for example nginx
+`proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;`. Confirm that
+yours does before enabling this: a request from the trusted proxy without the
+header is refused with `400`, which would stop sign-in. Leave both unset when
+browsers reach the published port directly. Details are in the
+[Author environment guide](../ProserAuthor/docs/ENVIRONMENT.md).
+
 Choose the intended Author sign-in provider. Local credentials are enabled by
 default in Compose. For a deployment using Oathweave, register Proser as an
 Oathweave client as described in the [Oathweave OIDC guide](OATHWEAVE_OIDC.md),
@@ -150,14 +172,23 @@ The initializer exits successfully after preparing or verifying the database.
 Author, Factory and the worker each report `healthy` in `ps`. The worker is
 healthy once its queue consumers publish the heartbeat that Factory readiness
 needs, so an unhealthy worker explains a Factory readiness of `503`.
-`curl -fsS http://127.0.0.1:3001/health` and the Settings page show the running
-release version and revision.
+The Settings page shows the running release version and revision. Factory's
+`/health` answers anyone with status words only; it adds the version, revision
+and dependency error text for a caller that sends the metrics token:
+`curl -fsS -H "x-metrics-token: $METRICS_TOKEN" http://127.0.0.1:3001/health`.
 The Factory host URL is available when the Factory override is selected. For
 startup failures, inspect the service logs.
 
 ```bash
 docker compose --env-file .env.compose -f compose.yml -f compose.factory-api.yml logs --tail 100 initialize factory worker author
 ```
+
+Factory and the worker also keep a structured application log inside their
+containers (`/tmp/proser/backend-YYYYMMDD.log`, readable by the service account
+only). It records each request's method, path and status; credential headers
+such as `Authorization`, `X-Internal-Secret` and `X-Metrics-Token` are written
+as `[Redacted]`. Files older than `PROSER_APP_LOG_RETENTION_HOURS` hours (168
+by default) are removed at startup.
 
 Stop the stack using the same Compose files and project name. If Factory was
 kept internal, omit the Factory override from these commands.
