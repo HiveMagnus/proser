@@ -19,6 +19,7 @@ import { ExportController } from '../controllers/export';
 import { ExportArtifactsController } from '../controllers/exportArtifacts';
 import { authenticateRequest } from '../middleware/auth';
 import { novaVisibleBookIds } from '../middleware/novaGrant';
+import { requireOwnerOrAgentScope } from '../middleware/agentAuthority';
 import { expensiveRouteLimit } from '../middleware/expensiveRouteLimit';
 import { ownedBookBudget } from '../middleware/ownedBookBudget';
 import { generationRateLimit } from '../contracts/routeLimits';
@@ -86,6 +87,7 @@ router.put('/:id',
 
 // DELETE /api/books/:id - Delete book
 router.delete('/:id',
+  requireOwnerOrAgentScope('books:delete'),
   zParams(idParams),
   BooksController.deleteBook
 );
@@ -312,6 +314,7 @@ router.get('/:bookId/ai-policy',
   });
 
 router.put('/:bookId/ai-policy',
+  requireOwnerOrAgentScope('books:ai-policy'),
   zParams(bookIdParams),
   zBody(bookAiPolicyBody),
   async (req, res) => {
@@ -350,6 +353,7 @@ router.get('/:bookId/creative-package',
 
 // GET /api/books/:bookId/archive - Portable archive of the whole book
 router.get('/:bookId/archive',
+  requireOwnerOrAgentScope('books:archive'),
   zParams(bookIdParams),
   ownedBookBudget({ source: 'params', required: true }),
   expensiveRouteLimit('bookArchive'),
@@ -412,6 +416,7 @@ router.get('/:bookId/prose/quality',
 
 // Reset all generated content (workflows, revisions, memory, skills, structure)
 router.post('/:bookId/reset',
+  requireOwnerOrAgentScope('books:reset'),
   zParams(bookIdParams),
   ownedBookBudget({ source: 'params', required: true }),
   expensiveRouteLimit('bookReset'),

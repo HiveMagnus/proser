@@ -13,6 +13,7 @@ import { NovaGrantError } from './novaGrant';
 import { withDocumentMutationContext } from '@/services/documentMutationContext';
 import { refuseAiRequestForDisabledBook } from '@/lib/ai/bookAiPolicy';
 import { beginSharedResourceMutation, SharedResourceError } from '../../services/sharedResourceService';
+import { AgentAuthorityError, DEFAULT_AGENT_SCOPES, enforceAgentAuthority, isAgentScope, type AgentAuthority, type AgentScope } from './agentAuthority';
 
 /** Constant-time secret comparison to avoid leaking length or content via timing. */
 function secretsMatch(supplied: string, expected: string): boolean {
@@ -38,6 +39,10 @@ export interface HermesAgentCredential {
   secret: string;
   /** Owners this agent may act for. Null defers to HERMES_AGENT_ALLOWED_OWNER_GITHUB_IDS. */
   owners: Set<string> | null;
+  /** What this agent may do. Null means the default agent scopes. */
+  scopes: ReadonlySet<AgentScope> | null;
+  /** Book IDs this agent is limited to. Null means every book of the account it acts for. */
+  books: ReadonlySet<number> | null;
 }
 
 const MINIMUM_AGENT_SECRET_LENGTH = 32;
@@ -51,7 +56,9 @@ let cachedAgentCredentials: { source: string; credentials: Map<string, HermesAge
  *
  * HERMES_AGENT_CREDENTIALS holds a JSON object, or HERMES_AGENT_CREDENTIALS_FILE
  * names a file that does: {"service:agent-a": "<secret>",
- * "service:agent-b": {"secret": "<secret>", "owners": ["iam:author"]}}.
+ * "service:agent-b": {"secret": "<secret>", "owners": ["iam:author"],
+ * "scopes": ["content:read"], "books": [12]}}. `scopes` and `books` are
+ * optional and narrow what the agent may do and which books it may use.
  * A malformed value throws: falling back to the shared secret would silently
  * widen what each host can do.
  */
@@ -66,7 +73,7 @@ export function hermesAgentCredentials(environment: NodeJS.ProcessEnv = process.
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('HERMES_AGENT_CREDENTIALS must be a JSON object');
     const secrets = new Set<string>();
     for (const [identity, value] of Object.entries(parsed)) {
-      const entry = typeof value === 'string' ? { secret: value } : value as { secret?: unknown; owners?: unknown };
+      const entry = typeof value === 'string' ? { secret: value } : value as { secret?: unknown; owners?: unknown; scopes?: unknown; books?: unknown };
       const secret = entry && typeof entry === 'object' ? entry.secret : undefined;
       if (!identity.trim() || identity !== identity.trim()) throw new Error('HERMES_AGENT_CREDENTIALS contains an invalid agent identity');
       if (typeof secret !== 'string' || secret.length < MINIMUM_AGENT_SECRET_LENGTH) throw new Error(`HERMES_AGENT_CREDENTIALS secret for ${identity} must be at least ${MINIMUM_AGENT_SECRET_LENGTH} characters`);
@@ -74,7 +81,16 @@ export function hermesAgentCredentials(environment: NodeJS.ProcessEnv = process.
       secrets.add(secret);
       const owners = entry.owners;
       if (owners !== undefined && (!Array.isArray(owners) || owners.some((owner) => typeof owner !== 'string' || !owner.trim()))) throw new Error(`HERMES_AGENT_CREDENTIALS owners for ${identity} must be a list of identities`);
-      credentials.set(identity, { secret, owners: owners === undefined ? null : new Set((owners as string[]).map((owner) => owner.trim())) });
+      const scopes = entry.scopes;
+      if (scopes !== undefined && (!Array.isArray(scopes) || scopes.some((scope) => !isAgentScope(scope)))) throw new Error(`HERMES_AGENT_CREDENTIALS scopes for ${identity} must be a list of known scopes`);
+      const books = entry.books;
+      if (books !== undefined && (!Array.isArray(books) || books.some((book) => !Number.isSafeInteger(book) || (book as number) < 1))) throw new Error(`HERMES_AGENT_CREDENTIALS books for ${identity} must be a list of book IDs`);
+      credentials.set(identity, {
+        secret,
+        owners: owners === undefined ? null : new Set((owners as string[]).map((owner) => owner.trim())),
+        scopes: scopes === undefined ? null : new Set(scopes as AgentScope[]),
+        books: books === undefined ? null : new Set(books as number[]),
+      });
     }
   }
   cachedAgentCredentials = { source: raw, credentials };
@@ -149,6 +165,9 @@ function allowedHermesOwnerGithubIds(): Set<string> {
       .filter(Boolean),
   );
 }
+
+/** What the agent credential behind a verified Hermes token may do. */
+const agentAuthorities = new WeakMap<BackendTokenPayload, AgentAuthority>();
 
 let warnedLegacyBackendSecret = false;
 
@@ -309,6 +328,7 @@ function verifyBearerToken(req: Request): BackendTokenPayload | null {
   if (payload.ownerGithubId && !allowedOwners.has(payload.ownerGithubId)) {
     throw new jwt.JsonWebTokenError('Hermes agent owner delegation is not allowed');
   }
+  agentAuthorities.set(payload, { scopes: dedicated?.scopes ?? DEFAULT_AGENT_SCOPES, books: dedicated?.books ?? null });
   return fromSource(payload, 'hermes');
 }
 
@@ -396,6 +416,8 @@ async function setAuthenticatedIdentity(req: AuthenticatedRequest, payload: Back
   const actorUserId = await ensureUserExists(payload);
   if (actorUserId === null || !Number.isFinite(actorUserId)) return false;
   await assertSessionNotRevoked(payload, actorUserId);
+  const agentAuthority = agentAuthorities.get(payload);
+  if (agentAuthority) req.agentAuthority = agentAuthority;
 
   if (!payload.ownerGithubId) {
     setUserFromToken(req, payload, actorUserId);
@@ -689,6 +711,7 @@ export const authenticateRequest = async (
         return;
       }
       logger.debug({ userId: req.user?.id, actorGithubId: req.authActor?.githubId }, 'User authenticated via JWT');
+      await enforceAgentAuthority(req);
       authenticatedNext();
       return;
     }
@@ -707,6 +730,10 @@ export const authenticateRequest = async (
     }
     if (error instanceof SharedResourceError) {
       respondError(res, ErrorCodes.CONFLICT, error.message, 409, { code: error.code });
+      return;
+    }
+    if (error instanceof AgentAuthorityError) {
+      respondError(res, ErrorCodes.FORBIDDEN, error.message, 403, { code: error.code });
       return;
     }
     if (error instanceof SessionRevokedError) {

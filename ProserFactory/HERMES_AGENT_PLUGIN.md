@@ -95,6 +95,13 @@ with a private Compose override. The signed token retains the service
 identity as the audit actor and the delegated author owns the books and
 workflows, so those runs appear in Author. Both allowlists must match.
 
+An agent is not the account owner. By default it can read, write, publish,
+delete a book and change settings, which is what this plugin's tools call. It
+cannot reset a book, change a book's AI policy or export the whole book
+archive unless its entry in `HERMES_AGENT_CREDENTIALS` lists that scope, and
+the entry can also limit the agent to named scopes and books. See
+[what an agent may do](deploy/README.md#what-an-agent-may-do).
+
 For a native systemd Factory deployment, the
 `scripts/provision-hermes-agent-identity.sh --agent-host HOST --owner-github-id AUTHOR_ID`
 helper gives that Hermes host its own signing secret on Factory, scopes it to

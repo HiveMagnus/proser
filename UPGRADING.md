@@ -37,6 +37,14 @@ a newer release. The general procedure (back up, switch the checkout and
   3. Author and agent tokens expire on their own (within 24 hours at most). To
      end them sooner, also replace `FACTORY_AUTH_SECRET` and the agent secrets;
      writers stay signed in.
+- **Agents and owner-only actions:** agent tokens can no longer reset a book,
+  change a book's AI policy or export a book's whole archive. Nothing to do if
+  your agents use the bundled Hermes plugin, which calls none of these. For an
+  agent that needs one, add `"scopes"` to its `HERMES_AGENT_CREDENTIALS` entry
+  (the four default scopes plus the extra one, for example
+  `["content:read", "content:write", "books:delete", "settings:write", "books:archive"]`)
+  and restart Factory. See
+  [what an agent may do](ProserFactory/deploy/README.md#what-an-agent-may-do).
 - **Application log retention:** Factory now removes `backend-*.log` files
   older than seven days at startup. Set `PROSER_APP_LOG_RETENTION_HOURS` to
   keep them for longer or shorter.

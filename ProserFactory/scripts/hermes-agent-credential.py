@@ -288,7 +288,9 @@ def main(argv):
             if args.owner not in owners:
                 owners.append(args.owner)
             entry['owners'] = owners
-        credentials[args.identity] = entry if 'owners' in entry else secret
+        # Keep the object form while it carries anything besides the secret, so a
+        # rotation never drops the entry's owners, scopes or books.
+        credentials[args.identity] = entry if set(entry) - {'secret'} else secret
 
     if inline:
         # Single quotes keep Compose from interpolating the JSON. Identities and

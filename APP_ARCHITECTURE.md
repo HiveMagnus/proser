@@ -143,7 +143,7 @@ Image ownership is enforced from `ImageAsset`; generated files are never a publi
 ### Authentication
 
 - ProserAuthor signs 10-minute HS256 JWTs with `FACTORY_AUTH_SECRET`, issuer `proser-author`, and audience `proser-factory`.
-- Hermes uses `HERMES_AGENT_AUTH_SECRET`, its configured service identity, issuer, and audience. Optional owner delegation is allowlisted and keeps the service actor in the audit trail.
+- Hermes uses `HERMES_AGENT_AUTH_SECRET`, its configured service identity, issuer, and audience. Optional owner delegation is allowlisted and keeps the service actor in the audit trail. An agent token carries the scopes and optional book list of its credential; resetting a book, changing its AI policy and exporting its archive need an explicit scope ([what an agent may do](ProserFactory/deploy/README.md#what-an-agent-may-do)).
 - `POST /api/auth/sync-user` and `/api/admin/*` use `X-Internal-Secret` with `INTERNAL_API_SECRET`.
 - Legacy browser-service secrets are accepted only when `ALLOW_LEGACY_AUTH_SECRETS=true`.
 

@@ -25,6 +25,26 @@ are in the [Compose guide](docs/COMPOSE.md#upgrades-and-recovery).
   remove the old log files and replace both secrets; steps are in
   [UPGRADING.md](UPGRADING.md#unreleased).
 
+- Agent tokens no longer carry the account owner's full authority. Resetting a
+  book (`POST /api/books/:bookId/reset`), changing its AI policy
+  (`PUT /api/books/:bookId/ai-policy`) and exporting its whole archive
+  (`GET /api/books/:bookId/archive`) now belong to the owner: an agent token,
+  whether it acts for an author or uses its own account, and a Nova service
+  principal are answered `403` with `AGENT_SCOPE_REQUIRED`. An agent that
+  needs one of them gets it from a new optional `scopes` list on its entry in
+  `HERMES_AGENT_CREDENTIALS` (`books:reset`, `books:ai-policy`,
+  `books:archive`). The same list can narrow an agent to `content:read`, or to
+  reading and writing without `books:delete` and `settings:write`, and a new
+  optional `books` list limits an agent to named book IDs. Existing entries
+  need no change: without the new fields an agent keeps reading, writing,
+  publishing, deleting a book and changing settings, which is everything the
+  bundled Hermes plugin calls. The provisioning script keeps `scopes` and
+  `books` when it rotates a secret. See
+  [what an agent may do](ProserFactory/deploy/README.md#what-an-agent-may-do).
+- Upgrade note: an agent that called book reset, the AI-policy switch or the
+  archive export directly must have the matching scope added to its credential
+  entry. Agents that sign with the shared `HERMES_AGENT_AUTH_SECRET` cannot be
+  given scopes; move them to `HERMES_AGENT_CREDENTIALS` first.
 - A Nova service-principal request is bound to the book its path resource
   belongs to. Factory used to accept a `bookId` from the body or query ahead of
   the workflow run, codex entry, image, finding, review or editorial run named

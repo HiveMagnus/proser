@@ -1,6 +1,7 @@
 import { Router, Response } from 'express';
 import { AuthenticatedRequest } from '../types';
 import { authenticateRequest, revokeUserSessions } from '../middleware/auth';
+import { requireOwnerOrAgentScope } from '../middleware/agentAuthority';
 import { zBody } from '../middleware/zodValidation';
 import { updateSettingsBody } from '../schemas/settings';
 import { ErrorCodes, respondError, respondSuccess } from '../utils/response';
@@ -28,7 +29,7 @@ router.get('/about', (_req: AuthenticatedRequest, res: Response): void => {
   respondSuccess(res, { version: PROSER_VERSION, revision: CONFIG.GIT_COMMIT || CONFIG.COMMIT_SHA || null });
 });
 
-router.put('/', zBody(updateSettingsBody), (req: AuthenticatedRequest, res: Response): void => {
+router.put('/', requireOwnerOrAgentScope('settings:write'), zBody(updateSettingsBody), (req: AuthenticatedRequest, res: Response): void => {
   const user = req.user!;
   // Only the known sections are stored; unknown sections are ignored.
   const { profile, writing } = req.body as UserSettingsPatch;

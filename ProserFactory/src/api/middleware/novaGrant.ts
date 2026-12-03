@@ -477,7 +477,8 @@ export async function claimNovaResource(req: AuthenticatedRequest, kind: string,
 
 export async function novaVisibleBookIds(req: AuthenticatedRequest): Promise<number[] | undefined> {
   const grant = req.novaGrant;
-  if (!grant) return undefined;
+  // An agent credential limited to some books lists only those.
+  if (!grant) return req.agentAuthority?.books ? [...req.agentAuthority.books] : undefined;
   const explicit = [...grant.resources].flatMap((value) => /^book:(\d+)$/.exec(value)?.[1] ?? []).map(Number);
   const owned = await databaseService.client.novaResourceClaim.findMany({ where: { requestId: grant.requestId, caller: grant.caller, kind: 'book' }, select: { resourceId: true }, take: 256 });
   return [...new Set([...explicit, ...owned.map((item) => Number(item.resourceId)).filter(Number.isSafeInteger)])];
@@ -485,7 +486,7 @@ export async function novaVisibleBookIds(req: AuthenticatedRequest): Promise<num
 
 export async function novaVisibleResourceIds(req: AuthenticatedRequest, kind: 'image'): Promise<number[] | undefined> {
   const grant = req.novaGrant;
-  if (!grant) return undefined;
+  if (!grant) return req.agentAuthority?.books ? [] : undefined;
   const explicit = [...grant.resources].flatMap((value) => new RegExp(`^${kind}:(\\d+)$`).exec(value)?.[1] ?? []).map(Number);
   const owned = await databaseService.client.novaResourceClaim.findMany({ where: { requestId: grant.requestId, caller: grant.caller, kind }, select: { resourceId: true }, take: 256 });
   return [...new Set([...explicit, ...owned.map((item) => Number(item.resourceId)).filter(Number.isSafeInteger)])];
