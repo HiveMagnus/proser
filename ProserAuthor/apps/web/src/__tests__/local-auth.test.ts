@@ -7,9 +7,12 @@ import {
 } from '../../trusted-auth-source.js';
 
 import {
+  LOCAL_AUTH_ACCOUNT_DELAY_MS,
   clearLocalAuthFailures,
   constantTimeLocalCredentialsMatch,
+  decideLocalSignIn,
   localAuthAccount,
+  localAuthAccountDelayMs,
   localAuthFailureAllowed,
   localAuthFailureTableSizeForTests,
   localAuthSource,
@@ -118,12 +121,15 @@ describe('local authentication hardening', () => {
     expect(localAuthFailureTableSizeForTests()).toBeLessThanOrEqual(10_000);
   });
 
-  it('throttles both the hashed account and trusted network source', () => {
-    const source = localAuthSource(
+  const sourceAt = (address: string) =>
+    localAuthSource(
       new Request('https://proser.example/auth', {
-        headers: { 'x-proser-auth-source': '192.0.2.12' },
+        headers: { 'x-proser-auth-source': address },
       }),
     );
+
+  it('refuses an address after its own failures, on that account and on any other', () => {
+    const source = sourceAt('192.0.2.12');
     const account = localAuthAccount('author');
     for (let attempt = 0; attempt < 5; attempt += 1) {
       expect(localAuthFailureAllowed(source, account, 1_000)).toBe(true);
@@ -131,18 +137,75 @@ describe('local authentication hardening', () => {
     }
     expect(localAuthFailureAllowed(source, account, 1_000)).toBe(false);
     expect(localAuthFailureAllowed(source, localAuthAccount('different'), 1_000)).toBe(false);
-    expect(
-      localAuthFailureAllowed(
-        localAuthSource(
-          new Request('https://proser.example/auth', {
-            headers: { 'x-proser-auth-source': '192.0.2.13' },
-          }),
-        ),
-        account,
-        1_000,
-      ),
-    ).toBe(false);
     expect(localAuthFailureAllowed(source, account, 61_001)).toBe(true);
+  });
+
+  it('never refuses the account at another address because of failures elsewhere', () => {
+    const account = localAuthAccount('author');
+    for (const address of ['192.0.2.31', '192.0.2.32', '192.0.2.33', '192.0.2.34']) {
+      for (let attempt = 0; attempt < 5; attempt += 1) {
+        recordLocalAuthFailure(sourceAt(address), account, 1_000);
+      }
+    }
+    expect(localAuthFailureAllowed(sourceAt('192.0.2.31'), account, 1_000)).toBe(false);
+    expect(localAuthFailureAllowed(sourceAt('192.0.2.13'), account, 1_000)).toBe(true);
+  });
+
+  it('lets the correct password in while other addresses keep failing, after a bounded delay', async () => {
+    const account = localAuthAccount('author');
+    const holder = sourceAt('192.0.2.50');
+    const waits: number[] = [];
+    const sleep = async (milliseconds: number) => {
+      waits.push(milliseconds);
+    };
+    expect(
+      await decideLocalSignIn({ source: holder, account, matches: true }, { now: 1_000, sleep }),
+    ).toBe(true);
+    expect(waits).toEqual([]);
+
+    // Twenty wrong passwords for the same account from four other addresses.
+    for (const address of ['198.51.100.1', '198.51.100.2', '198.51.100.3', '198.51.100.4']) {
+      for (let attempt = 0; attempt < 5; attempt += 1) {
+        expect(
+          await decideLocalSignIn(
+            { source: sourceAt(address), account, matches: false },
+            { now: 2_000, sleep },
+          ),
+        ).toBe(false);
+      }
+    }
+    waits.length = 0;
+    expect(localAuthAccountDelayMs(account, 2_000)).toBe(LOCAL_AUTH_ACCOUNT_DELAY_MS);
+    expect(
+      await decideLocalSignIn({ source: holder, account, matches: true }, { now: 2_000, sleep }),
+    ).toBe(true);
+    expect(waits).toEqual([LOCAL_AUTH_ACCOUNT_DELAY_MS]);
+    expect(LOCAL_AUTH_ACCOUNT_DELAY_MS).toBeLessThanOrEqual(5_000);
+    // The delay ends once the account's failures have refilled.
+    expect(localAuthAccountDelayMs(account, 63_000)).toBe(0);
+  });
+
+  it('counts failed attempts only, and still refuses an address that used up its own', async () => {
+    const account = localAuthAccount('author');
+    const source = sourceAt('192.0.2.60');
+    const sleep = async () => {};
+    for (let attempt = 0; attempt < 20; attempt += 1) {
+      expect(
+        await decideLocalSignIn({ source, account, matches: true }, { now: 1_000, sleep }),
+      ).toBe(true);
+    }
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      expect(
+        await decideLocalSignIn({ source, account, matches: false }, { now: 1_000, sleep }),
+      ).toBe(false);
+    }
+    // This address is now refused even with the correct password, until it refills.
+    expect(await decideLocalSignIn({ source, account, matches: true }, { now: 1_000, sleep })).toBe(
+      false,
+    );
+    expect(
+      await decideLocalSignIn({ source, account, matches: true }, { now: 13_000, sleep }),
+    ).toBe(true);
   });
 
   it('refills one failed attempt at a time and clears both keys after a success', () => {

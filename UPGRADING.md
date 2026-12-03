@@ -45,6 +45,12 @@ a newer release. The general procedure (back up, switch the checkout and
   `["content:read", "content:write", "books:delete", "settings:write", "books:archive"]`)
   and restart Factory. See
   [what an agent may do](ProserFactory/deploy/README.md#what-an-agent-may-do).
+- **Local sign-in behind a reverse proxy:** to give each client its own
+  sign-in limit, add `LOCAL_AUTH_TRUSTED_PROXY_HOPS=1` and
+  `LOCAL_AUTH_TRUSTED_PROXY_PEERS=private` (or the Compose network's CIDR) to
+  `.env.compose` and recreate Author. Check that the proxy sets
+  `X-Forwarded-For` first: Author answers `400` to a trusted proxy that does
+  not. Installations that use Oathweave sign-in, or no proxy, need nothing.
 - **Application log retention:** Factory now removes `backend-*.log` files
   older than seven days at startup. Set `PROSER_APP_LOG_RETENTION_HOURS` to
   keep them for longer or shorter.

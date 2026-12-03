@@ -4,12 +4,10 @@ import GitHub from 'next-auth/providers/github';
 import Credentials from 'next-auth/providers/credentials';
 
 import {
-  clearLocalAuthFailures,
-  localAuthAccount,
   constantTimeLocalCredentialsMatch,
-  localAuthFailureAllowed,
+  decideLocalSignIn,
+  localAuthAccount,
   localAuthSource,
-  recordLocalAuthFailure,
 } from '@/lib/local-auth';
 import { isGitHubAccountAllowed, parseGitHubAllowedIds } from '@/lib/github-allow-list';
 import {
@@ -144,18 +142,13 @@ if (oathweaveInstallation) {
       const password = String(credentials?.password ?? '');
       const source = localAuthSource(request);
       const account = localAuthAccount(username);
-      const allowed = localAuthFailureAllowed(source, account);
       const matches = constantTimeLocalCredentialsMatch(
         username,
         localAuthUsername,
         password,
         localAuthPassword,
       );
-      if (!allowed || !matches) {
-        recordLocalAuthFailure(source, account);
-        return null;
-      }
-      clearLocalAuthFailures(source, account);
+      if (!(await decideLocalSignIn({ source, account, matches }))) return null;
 
       return {
         id: `local-${username}`,

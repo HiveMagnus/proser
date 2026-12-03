@@ -55,9 +55,17 @@ described in the [Oathweave OIDC guide](../../docs/OATHWEAVE_OIDC.md).
 Two-step verification and passkeys are handled on Oathweave's sign-in page.
 
 Local authentication hashes and compares username and password unconditionally,
-combines the two results only afterward, and applies the same failure response
-plus independent account and trusted-source throttles to unknown usernames and
-wrong passwords. The custom Node ingress overwrites its private auth-source
+combines the two results only afterward, and gives unknown usernames and wrong
+passwords the same failure response. Only failed attempts are counted. An
+address that fails five times within a minute, on one account or across
+accounts, is refused until its count refills (one attempt every 12 seconds),
+even with the correct password. Failures from other addresses never refuse
+anyone: once an account has collected five failures within a minute from any
+mix of addresses, each attempt on it waits 1.5 seconds before it is answered,
+so the account holder still signs in with the correct password while someone
+else guesses. Behind a reverse proxy, set the two trusted-proxy variables below
+so each client is counted by its own address; the root `compose.yml` passes
+them to Author. The custom Node ingress overwrites its private auth-source
 header from the socket peer. Keep `LOCAL_AUTH_TRUSTED_PROXY_HOPS=0` for direct
 TLS or the default loopback Compose deployment. A positive bounded hop count also requires
 `LOCAL_AUTH_TRUSTED_PROXY_PEERS`; forwarding data is used only when the socket

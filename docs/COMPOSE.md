@@ -86,6 +86,28 @@ the full HTTPS origin users open, including a port when applicable. Recreate
 Author with the same Compose files so Auth.js uses the new origin. If sign-in
 returns users to localhost, check this value first.
 
+With local password sign-in behind that reverse proxy, also tell Author which
+proxy to trust, so its sign-in limits count each client's own address. Without
+this every visitor appears to come from the proxy and shares one limit.
+
+```dotenv
+# One proxy in front of Author; it reaches the container from the Docker host.
+LOCAL_AUTH_TRUSTED_PROXY_HOPS=1
+LOCAL_AUTH_TRUSTED_PROXY_PEERS=private
+```
+
+`LOCAL_AUTH_TRUSTED_PROXY_PEERS` lists the addresses allowed to supply
+`X-Forwarded-For`: IP addresses, CIDR ranges, or the named ranges `loopback`,
+`private` and `linklocal`. A proxy on the Docker host reaches Author from the
+Compose network's gateway, a private address, so `private` or that network's
+CIDR fits. `LOCAL_AUTH_TRUSTED_PROXY_HOPS` is the number of proxies in the
+chain. The proxy must set `X-Forwarded-For` itself, for example nginx
+`proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;`. Confirm that
+yours does before enabling this: a request from the trusted proxy without the
+header is refused with `400`, which would stop sign-in. Leave both unset when
+browsers reach the published port directly. Details are in the
+[Author environment guide](../ProserAuthor/docs/ENVIRONMENT.md).
+
 Choose the intended Author sign-in provider. Local credentials are enabled by
 default in Compose. For a deployment using Oathweave, register Proser as an
 Oathweave client as described in the [Oathweave OIDC guide](OATHWEAVE_OIDC.md),
@@ -163,8 +185,8 @@ Factory and the worker also keep a structured application log inside their
 containers (`/tmp/proser/backend-YYYYMMDD.log`, readable by the service account
 only). It records each request's method, path and status; credential headers
 such as `Authorization`, `X-Internal-Secret` and `X-Metrics-Token` are written
-as `[Redacted]`. Files older than `PROSER_APP_LOG_RETENTION_HOURS` (default
-168) are removed at startup.
+as `[Redacted]`. Files older than `PROSER_APP_LOG_RETENTION_HOURS` hours (168
+by default) are removed at startup.
 
 Stop the stack using the same Compose files and project name. If Factory was
 kept internal, omit the Factory override from these commands.

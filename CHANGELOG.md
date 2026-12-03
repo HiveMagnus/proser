@@ -45,6 +45,20 @@ are in the [Compose guide](docs/COMPOSE.md#upgrades-and-recovery).
   archive export directly must have the matching scope added to its credential
   entry. Agents that sign with the shared `HERMES_AGENT_AUTH_SECRET` cannot be
   given scopes; move them to `HERMES_AGENT_CREDENTIALS` first.
+- Local password sign-in can no longer be locked by someone who only knows the
+  username. Author used to refuse every attempt on an account, including the
+  correct password, once five failed attempts for it had arrived from any
+  address. The refusing limit is now kept per client address and per (address,
+  account) pair, and only failed attempts count. Failures from other addresses
+  add a 1.5 second wait to attempts on that account and never refuse a correct
+  password. `compose.yml` now passes `LOCAL_AUTH_TRUSTED_PROXY_HOPS` and
+  `LOCAL_AUTH_TRUSTED_PROXY_PEERS` to Author.
+- Upgrade note: behind a reverse proxy every client reaches Author from the
+  proxy's address and shares one sign-in limit until the proxy is trusted. Set
+  `LOCAL_AUTH_TRUSTED_PROXY_HOPS=1` and `LOCAL_AUTH_TRUSTED_PROXY_PEERS` as
+  described in
+  [the Compose guide](docs/COMPOSE.md#access-from-another-machine). Both are
+  off by default and installations that leave them unset behave as before.
 - A Nova service-principal request is bound to the book its path resource
   belongs to. Factory used to accept a `bookId` from the body or query ahead of
   the workflow run, codex entry, image, finding, review or editorial run named
