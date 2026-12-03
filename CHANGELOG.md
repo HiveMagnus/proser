@@ -8,6 +8,12 @@ are in the [Compose guide](docs/COMPOSE.md#upgrades-and-recovery).
 
 ### Security
 
+- Dependencies with published advisories are updated through the pinned
+  overrides: `ws` 8.23.0 (memory exhaustion through unbounded automatic pong
+  responses; Factory uses it through its headless browser client),
+  `minimatch` 11.0.9, `glob` 14.0.7 and `cross-spawn` 7.1.2 (development and
+  build tooling). `npm audit` in Factory and `pnpm audit` in Author report no
+  known vulnerabilities again.
 - Factory's request log no longer stores credentials. The values of
   `Authorization`, `Proxy-Authorization`, `Cookie`, `Set-Cookie`,
   `X-Internal-Secret`, `X-Metrics-Token`, `X-API-Key`, `API-Key` and any header
