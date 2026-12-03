@@ -72,6 +72,12 @@ are in the [Compose guide](docs/COMPOSE.md#upgrades-and-recovery).
   account stored under the part before the `@`. That writer gets a new, empty
   account and Factory logs `using a separate account`. Linking the earlier
   account then needs an operator change to `users.oathweave_subject`.
+- Factory honours the `ownerGithubId` claim only on agent tokens, where the
+  owner allowlist has checked it, and never matches an agent token to an
+  existing account by username or email while
+  `ALLOW_LEGACY_IDENTITY_RECONCILIATION=true`. With that migration flag on, an
+  agent host could name a writer in its `username` claim and take over the
+  writer's account.
 - A Nova service-principal request is bound to the book its path resource
   belongs to. Factory used to accept a `bookId` from the body or query ahead of
   the workflow run, codex entry, image, finding, review or editorial run named

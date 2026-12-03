@@ -256,6 +256,50 @@ describe('JWT identity recovery for existing users', () => {
     await databaseService.client.user.deleteMany({ where: { id: victim.id } });
   });
 
+  it('never reconciles an agent token to a person by its username claim', async () => {
+    process.env.ALLOW_LEGACY_IDENTITY_RECONCILIATION = 'true';
+    process.env.HERMES_AGENT_AUTH_SECRET = 'jest-hermes-agent-secret';
+    process.env.HERMES_AGENT_GITHUB_ID = 'service:hermes-reconcile';
+    process.env.HERMES_AGENT_ISSUER = 'hermes-agent';
+    await databaseService.client.user.deleteMany({ where: { githubId: { in: ['service:hermes-reconcile', 'jest-reconcile-person'] } } });
+    const person = await databaseService.client.user.create({ data: { githubId: 'jest-reconcile-person', username: 'jest-reconcile-person' } });
+    const book = await databaseService.client.book.create({ data: { userId: person.id, title: 'Person Fixture Book' } });
+
+    // The agent host chooses its own username claim; here it names the person.
+    const token = jwt.sign({
+      iss: 'hermes-agent', aud: 'proser-factory', sub: 'service:hermes-reconcile',
+      githubId: 'service:hermes-reconcile', username: 'jest-reconcile-person',
+    }, 'jest-hermes-agent-secret', { algorithm: 'HS256', expiresIn: '10m' });
+    const res = await request(app).get('/api/books').set('Authorization', `Bearer ${token}`);
+
+    expect(res.status).toBe(200);
+    expect(res.body.data.books.some((entry: { id: number }) => entry.id === book.id)).toBe(false);
+    expect((await databaseService.client.user.findUniqueOrThrow({ where: { id: person.id } })).githubId).toBe('jest-reconcile-person');
+
+    await databaseService.client.book.deleteMany({ where: { id: book.id } });
+    await databaseService.client.user.deleteMany({ where: { githubId: { in: ['service:hermes-reconcile', 'jest-reconcile-person'] } } });
+  });
+
+  it('ignores an owner claim on a token that is not an agent token', async () => {
+    const secret = process.env.FACTORY_AUTH_SECRET || '';
+    expect(secret).toBeTruthy();
+    await databaseService.client.user.deleteMany({ where: { githubId: { in: ['jest-owner-claim-victim', 'jest-owner-claim-caller'] } } });
+    const victim = await databaseService.client.user.create({ data: { githubId: 'jest-owner-claim-victim', username: 'jest-owner-claim-victim' } });
+    const book = await databaseService.client.book.create({ data: { userId: victim.id, title: 'Victim Fixture Book' } });
+
+    const token = jwt.sign({
+      sub: 'jest-owner-claim-caller', githubId: 'jest-owner-claim-caller', username: 'jest-owner-claim-caller',
+      ownerGithubId: 'jest-owner-claim-victim',
+    }, secret, { algorithm: 'HS256', issuer: 'proser-author', audience: 'proser-factory', expiresIn: '10m' });
+    const res = await request(app).get('/api/books').set('Authorization', `Bearer ${token}`);
+
+    expect(res.status).toBe(200);
+    expect(res.body.data.books.some((entry: { id: number }) => entry.id === book.id)).toBe(false);
+
+    await databaseService.client.book.deleteMany({ where: { id: book.id } });
+    await databaseService.client.user.deleteMany({ where: { githubId: { in: ['jest-owner-claim-victim', 'jest-owner-claim-caller'] } } });
+  });
+
   it('recovers books when githubId shape changes and IAM sends an email-style username', async () => {
     process.env.ALLOW_LEGACY_AUTH_SECRETS = 'true';
     process.env.ALLOW_LEGACY_IDENTITY_RECONCILIATION = 'true';

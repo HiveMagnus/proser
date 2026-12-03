@@ -419,7 +419,9 @@ async function setAuthenticatedIdentity(req: AuthenticatedRequest, payload: Back
   const agentAuthority = agentAuthorities.get(payload);
   if (agentAuthority) req.agentAuthority = agentAuthority;
 
-  if (!payload.ownerGithubId) {
+  // Acting for another account is an agent ability: only a verified agent
+  // token, whose owner claim passed its allowlist, may name an owner.
+  if (!payload.ownerGithubId || tokenSources.get(payload) !== 'hermes') {
     setUserFromToken(req, payload, actorUserId);
     return true;
   }
@@ -577,7 +579,9 @@ async function ensureUserExists(payload: BackendTokenPayload): Promise<number | 
     // authenticated identifiers, so matching on them lets one identity claim
     // another account. It stays off unless an operator enables it for a
     // supervised migration window.
-    const reconcileLegacyIdentity = process.env.ALLOW_LEGACY_IDENTITY_RECONCILIATION === 'true';
+    // Agent tokens are never reconciled: their username claim is chosen by
+    // the agent host and must not select a person's account.
+    const reconcileLegacyIdentity = process.env.ALLOW_LEGACY_IDENTITY_RECONCILIATION === 'true' && tokenSources.get(payload) !== 'hermes';
     let legacyUser = !reconcileLegacyIdentity
       ? null
       : username
