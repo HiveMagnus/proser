@@ -105,6 +105,10 @@ are in the [Compose guide](docs/COMPOSE.md#upgrades-and-recovery).
   send the metrics token
   (`curl -H "x-metrics-token: $METRICS_TOKEN" …/health`); the release smoke
   scripts do. The Settings page still shows the version.
+- `GET /api/models/settings` and `GET /api/models/status` no longer tell an
+  agent token the address of the inference backend. Agents receive the model
+  and `hostConfigured: true`, as Nova service principals already did. Writers
+  signed in through Author still see the address on the Settings page.
 - A Nova service-principal request is bound to the book its path resource
   belongs to. Factory used to accept a `bookId` from the body or query ahead of
   the workflow run, codex entry, image, finding, review or editorial run named

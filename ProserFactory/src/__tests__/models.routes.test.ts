@@ -2,7 +2,9 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import request from 'supertest';
+import jwt from 'jsonwebtoken';
 import app from '../index';
+import { databaseService } from '../lib/database';
 import { loadInferenceSettingsFile } from '../core/inferenceSettingsFile';
 
 describe('authenticated and internal model routes', () => {
@@ -43,6 +45,29 @@ describe('authenticated and internal model routes', () => {
         }),
       }),
     );
+  });
+
+  it('tells an agent the model but not the backend address', async () => {
+    const secret = 'jest-models-agent-secret-000000000000000000';
+    process.env.HERMES_AGENT_CREDENTIALS = JSON.stringify({ 'service:models-agent': secret });
+    const token = jwt.sign({ sub: 'service:models-agent', githubId: 'service:models-agent', username: 'models-agent' }, secret,
+      { algorithm: 'HS256', issuer: 'hermes-agent', audience: 'proser-factory', expiresIn: '5m' });
+    const agent = { Authorization: `Bearer ${token}` };
+    try {
+      const settings = await request(app).get('/api/models/settings').set(agent).expect(200);
+      expect(settings.body.data).toEqual({ model: expect.any(String), hostConfigured: true });
+      const status = await request(app).get('/api/models/status').set(agent).expect(200);
+      expect(status.body.data).toMatchObject({ connected: true, modelCount: 1 });
+      expect(status.body.data).not.toHaveProperty('host');
+      expect(JSON.stringify([settings.body, status.body])).not.toContain('configured.test');
+
+      // The writer's Settings page still shows the address.
+      const writer = { 'X-User-Id': '1', 'X-Github-Id': 'fixture-user' };
+      expect((await request(app).get('/api/models/settings').set(writer)).body.data.host).toBe('http://configured.test:8000');
+      expect((await request(app).get('/api/models/status').set(writer)).body.data.host).toBe('http://configured.test:8000');
+    } finally {
+      await databaseService.client.user.deleteMany({ where: { githubId: 'service:models-agent' } });
+    }
   });
 
   it('rejects unauthenticated and unallowlisted internal probes', async () => {

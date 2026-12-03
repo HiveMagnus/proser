@@ -118,26 +118,36 @@ async function sendModels(req: AuthenticatedRequest, res: Response, host: string
   }
 }
 
+/**
+ * Agents and service principals act for a writer but do not operate the
+ * installation: they learn that a backend is configured and which model it
+ * serves, never its address.
+ */
+function hidesBackendAddress(req: AuthenticatedRequest): boolean {
+  return Boolean(req.novaGrant || req.agentAuthority);
+}
+
 async function sendStatus(req: AuthenticatedRequest, res: Response, host: string, model: string): Promise<void> {
+  const hideHost = hidesBackendAddress(req);
   try {
     const models = await fetchInferenceModels(host);
     sendSuccess(res, req.novaGrant
       ? { connected: true, model, modelCount: models.length }
-      : { connected: true, host, model, models, modelCount: models.length });
+      : { connected: true, ...(hideHost ? {} : { host }), model, models, modelCount: models.length });
   } catch (error) {
     logger.warn({ error, host }, 'Inference status check failed');
     sendSuccess(res, req.novaGrant
       ? { connected: false, model, modelCount: 0, error: 'Connection failed' }
-      : { connected: false, host, model, models: [], modelCount: 0, error: 'Connection failed' });
+      : { connected: false, ...(hideHost ? {} : { host }), model, models: [], modelCount: 0, error: 'Connection failed' });
   }
 }
 
 // Authenticated inspection is pinned to the configured backend. Query-supplied hosts are ignored.
-// Nova receives capability data without the private backend address.
+// Nova and agent tokens receive capability data without the private backend address.
 router.get(['/', '/models'], authenticateRequest, (req: AuthenticatedRequest, res) => sendModels(req, res, getCurrentInferenceSettings().host));
 router.get('/settings', authenticateRequest, (req: AuthenticatedRequest, res) => {
   const settings = getCurrentInferenceSettings();
-  sendSuccess(res, req.novaGrant ? { model: settings.model, hostConfigured: true } : settings);
+  sendSuccess(res, hidesBackendAddress(req) ? { model: settings.model, hostConfigured: true } : settings);
 });
 router.get('/status', authenticateRequest, (req: AuthenticatedRequest, res) => {
   const settings = getCurrentInferenceSettings();
