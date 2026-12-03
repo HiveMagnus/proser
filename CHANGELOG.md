@@ -142,6 +142,26 @@ Nothing yet.
   books its grant covers. Requests that send no `bookId`, or the correct one,
   are unchanged. See
   [Nova provider grants](ProserFactory/docs/NOVA_PROVIDER_GRANTS.md). (#63)
+- The manuscript editor uses `@hivemagnus/canvas-word-engine` 1.2.3 (was
+  1.2.2). Pasted HTML could leave a form attached to the Proser page: a field
+  named like a property of the form (`<input name="attributes">`) hid the
+  form's attributes from the paste sanitizer, and an attribute name the
+  browser refuses to set stopped the conversion before its working copy was
+  removed. The Content-Security-Policy stopped the script, but the form stayed
+  visible and could post to another site. A pasted form is now imported as
+  plain content, such attribute names are dropped and the working copy is
+  always removed. A pasted table nested many levels deep no longer freezes the
+  tab, a copied fragment kept in browser storage is checked before it is
+  pasted, and saving an image follows only HTTP(S), `blob:` and `data:image/`
+  sources. The Canvas dependency ledger, release evidence and SBOM are
+  regenerated.
+- Upgrade note: HTML copied out of the editor carries a link's address only
+  for HTTP(S) and `mailto:` links; a `tel:`, `ftp:` or other target keeps its
+  text without an address. Proser saves only HTTP(S) links, so saved
+  manuscripts and exports are unchanged. A pasted table inside a table cell is
+  imported once, inside that cell, instead of also adding its rows to the
+  outer table; Proser still refuses to save a table inside a cell. Tables,
+  lists and headings nested more than 32 deep are pasted as text.
 - Forms on Author pages submit only to the Proser origin. The page
   Content-Security-Policy, and the static policy on Author responses that get
   no per-request policy (the offline page, for example), now carry
