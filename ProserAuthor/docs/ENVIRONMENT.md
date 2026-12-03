@@ -33,6 +33,7 @@ application secrets. See [Compose configuration](../../docs/COMPOSE.md).
 | `LOCAL_AUTH_ENABLED`             | No                  | `false`          | Explicitly enable local/test credentials                        |
 | `LOCAL_AUTH_USERNAME`            | If local auth       | -                | Username for local credentials                                  |
 | `LOCAL_AUTH_PASSWORD`            | If local auth       | -                | Password for local credentials                                  |
+| `LOCAL_AUTH_PASSWORD_HASH`       | No                  | -                | scrypt hash used instead of `LOCAL_AUTH_PASSWORD`               |
 | `LOCAL_AUTH_TRUSTED_PROXY_HOPS`  | No                  | `0`              | Explicit trusted proxy hop count for local-auth source identity |
 | `LOCAL_AUTH_TRUSTED_PROXY_PEERS` | With trusted hops   | -                | Comma-separated proxy IP/CIDR allowlist                         |
 
@@ -53,6 +54,17 @@ relay was removed, and `OATHWEAVE_PASSWORD_RELAY` has no effect. With
 and Author logs why at startup. Client registration and every OIDC setting are
 described in the [Oathweave OIDC guide](../../docs/OATHWEAVE_OIDC.md).
 Two-step verification and passkeys are handled on Oathweave's sign-in page.
+
+To keep the local password out of the environment file, set
+`LOCAL_AUTH_PASSWORD_HASH` to the line printed by
+`node scripts/hash-local-password.mjs < password-file` (from the image:
+`docker run --rm -i <image> node scripts/hash-local-password.mjs < password-file`)
+and remove `LOCAL_AUTH_PASSWORD`. The value is
+`scrypt:<N>:<r>:<p>:<salt>:<hash>` and contains no `$`, so it needs no quoting
+in an env file. When the hash is set it decides sign-in and a plain password
+left in place is ignored with a startup warning. An installation that sets only
+`LOCAL_AUTH_PASSWORD` works as before. Author refuses to start with a hash it
+cannot read.
 
 Local authentication hashes and compares username and password unconditionally,
 combines the two results only afterward, and gives unknown usernames and wrong

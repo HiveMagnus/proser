@@ -1,4 +1,4 @@
-import { createHash, timingSafeEqual } from 'node:crypto';
+import { createHash, scrypt, timingSafeEqual } from 'node:crypto';
 
 import { addressKey, createRateLimiter } from '@hivemagnus/hive-common/rate-limit';
 
@@ -44,6 +44,71 @@ export function constantTimeLocalCredentialsMatch(
 ): boolean {
   const usernameMatches = timingSafeEqual(digest(suppliedUsername), digest(expectedUsername));
   const passwordMatches = timingSafeEqual(digest(suppliedPassword), digest(expectedPassword));
+  return usernameMatches && passwordMatches;
+}
+
+export interface LocalPasswordHash {
+  N: number;
+  r: number;
+  p: number;
+  salt: Buffer;
+  hash: Buffer;
+}
+
+/**
+ * Parse `scrypt:<N>:<r>:<p>:<salt>:<hash>` (salt and hash in base64url), the
+ * format `scripts/hash-local-password.mjs` prints. Returns null for anything
+ * else, including cost settings outside the accepted range, so a typing
+ * mistake cannot weaken the check or make each sign-in very expensive.
+ */
+export function parseLocalPasswordHash(value: string): LocalPasswordHash | null {
+  const match =
+    /^scrypt:(\d{1,7}):(\d{1,2}):(\d{1,2}):([A-Za-z0-9_-]{16,128}):([A-Za-z0-9_-]{43,128})$/.exec(
+      value.trim(),
+    );
+  if (!match) return null;
+  const [N, r, p] = [Number(match[1]), Number(match[2]), Number(match[3])];
+  const salt = Buffer.from(match[4]!, 'base64url');
+  const hash = Buffer.from(match[5]!, 'base64url');
+  const powerOfTwo = Number.isInteger(Math.log2(N));
+  if (!powerOfTwo || N < 16384 || N > 1048576 || r !== 8 || p < 1 || p > 4) return null;
+  if (salt.length < 12 || hash.length < 32) return null;
+  return { N, r, p, salt, hash };
+}
+
+function scryptDigest(password: string, parsed: LocalPasswordHash): Promise<Buffer> {
+  return new Promise((resolve, reject) => {
+    scrypt(
+      password,
+      parsed.salt,
+      parsed.hash.length,
+      { N: parsed.N, r: parsed.r, p: parsed.p, maxmem: 256 * parsed.N * parsed.r },
+      (error, derived) => (error ? reject(error) : resolve(derived)),
+    );
+  });
+}
+
+/**
+ * Compare a sign-in with the configured local account. With a password hash
+ * the supplied password is run through scrypt for every attempt, whatever the
+ * username; otherwise the stored plain password is compared as before. The
+ * username and password results are combined only at the end.
+ */
+export async function localCredentialsMatch(
+  supplied: { username: string; password: string },
+  expected: { username: string; password: string; passwordHash: LocalPasswordHash | null },
+): Promise<boolean> {
+  if (!expected.passwordHash) {
+    return constantTimeLocalCredentialsMatch(
+      supplied.username,
+      expected.username,
+      supplied.password,
+      expected.password,
+    );
+  }
+  const usernameMatches = timingSafeEqual(digest(supplied.username), digest(expected.username));
+  const derived = await scryptDigest(supplied.password, expected.passwordHash);
+  const passwordMatches = timingSafeEqual(derived, expected.passwordHash.hash);
   return usernameMatches && passwordMatches;
 }
 

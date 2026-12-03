@@ -4,10 +4,11 @@ import GitHub from 'next-auth/providers/github';
 import Credentials from 'next-auth/providers/credentials';
 
 import {
-  constantTimeLocalCredentialsMatch,
   decideLocalSignIn,
   localAuthAccount,
   localAuthSource,
+  localCredentialsMatch,
+  parseLocalPasswordHash,
 } from '@/lib/local-auth';
 import { isGitHubAccountAllowed, parseGitHubAllowedIds } from '@/lib/github-allow-list';
 import {
@@ -130,10 +131,26 @@ if (oathweaveInstallation) {
 } else if (isLocalAuthAllowed) {
   const localAuthUsername = normalizeIamUsername(process.env.LOCAL_AUTH_USERNAME);
   const localAuthPassword = process.env.LOCAL_AUTH_PASSWORD || '';
+  // A scrypt hash of the password, used instead of the plain value when set,
+  // so the environment file need not hold the password itself.
+  const configuredPasswordHash = process.env.LOCAL_AUTH_PASSWORD_HASH?.trim() || '';
+  const localAuthPasswordHash = configuredPasswordHash
+    ? parseLocalPasswordHash(configuredPasswordHash)
+    : null;
 
-  if (!localAuthUsername || !localAuthPassword) {
+  if (configuredPasswordHash && !localAuthPasswordHash) {
     throw new Error(
-      'LOCAL_AUTH_ENABLED=true requires LOCAL_AUTH_USERNAME and LOCAL_AUTH_PASSWORD.',
+      'LOCAL_AUTH_PASSWORD_HASH is not a valid hash. Create one with scripts/hash-local-password.mjs.',
+    );
+  }
+  if (!localAuthUsername || (!localAuthPassword && !localAuthPasswordHash)) {
+    throw new Error(
+      'LOCAL_AUTH_ENABLED=true requires LOCAL_AUTH_USERNAME and LOCAL_AUTH_PASSWORD (or LOCAL_AUTH_PASSWORD_HASH).',
+    );
+  }
+  if (localAuthPassword && localAuthPasswordHash) {
+    console.warn(
+      'LOCAL_AUTH_PASSWORD_HASH is set, so LOCAL_AUTH_PASSWORD is ignored. Remove the plain password from the environment.',
     );
   }
 
@@ -143,11 +160,13 @@ if (oathweaveInstallation) {
       const password = String(credentials?.password ?? '');
       const source = localAuthSource(request);
       const account = localAuthAccount(username);
-      const matches = constantTimeLocalCredentialsMatch(
-        username,
-        localAuthUsername,
-        password,
-        localAuthPassword,
+      const matches = await localCredentialsMatch(
+        { username, password },
+        {
+          username: localAuthUsername,
+          password: localAuthPassword,
+          passwordHash: localAuthPasswordHash,
+        },
       );
       if (!(await decideLocalSignIn({ source, account, matches }))) return null;
 

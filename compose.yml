@@ -58,6 +58,7 @@ services:
       LOCAL_AUTH_ENABLED: ${LOCAL_AUTH_ENABLED:-true}
       LOCAL_AUTH_USERNAME: ${LOCAL_AUTH_USERNAME:-}
       LOCAL_AUTH_PASSWORD: ${LOCAL_AUTH_PASSWORD:-}
+      LOCAL_AUTH_PASSWORD_HASH: ${LOCAL_AUTH_PASSWORD_HASH:-}
       # Behind a reverse proxy, set both so sign-in limits see each client's
       # own address instead of the proxy's (docs/COMPOSE.md).
       LOCAL_AUTH_TRUSTED_PROXY_HOPS: ${LOCAL_AUTH_TRUSTED_PROXY_HOPS:-0}

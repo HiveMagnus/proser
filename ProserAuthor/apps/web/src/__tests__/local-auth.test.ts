@@ -1,3 +1,6 @@
+import { execFileSync } from 'node:child_process';
+import path from 'node:path';
+
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import {
@@ -16,6 +19,8 @@ import {
   localAuthFailureAllowed,
   localAuthFailureTableSizeForTests,
   localAuthSource,
+  localCredentialsMatch,
+  parseLocalPasswordHash,
   recordLocalAuthFailure,
   resetLocalAuthFailuresForTests,
 } from '@/lib/local-auth';
@@ -27,6 +32,71 @@ describe('local authentication hardening', () => {
     expect(constantTimeLocalCredentialsMatch('author', 'author', 'secret', 'secret')).toBe(true);
     expect(constantTimeLocalCredentialsMatch('intruder', 'author', 'secret', 'secret')).toBe(false);
     expect(constantTimeLocalCredentialsMatch('author', 'author', 'wrong', 'secret')).toBe(false);
+  });
+
+  it('accepts a hashed password and keeps the plain one working', async () => {
+    const script = path.resolve(__dirname, '../../../../../scripts/hash-local-password.mjs');
+    const printed = execFileSync(process.execPath, [script], {
+      input: 'fixture pass-phrase\n',
+      encoding: 'utf8',
+    }).trim();
+    expect(printed).toMatch(/^scrypt:32768:8:1:[A-Za-z0-9_-]+:[A-Za-z0-9_-]+$/);
+    expect(printed).not.toContain('$');
+    const passwordHash = parseLocalPasswordHash(printed);
+    expect(passwordHash).not.toBeNull();
+
+    const hashed = { username: 'author', password: '', passwordHash };
+    expect(
+      await localCredentialsMatch({ username: 'author', password: 'fixture pass-phrase' }, hashed),
+    ).toBe(true);
+    expect(
+      await localCredentialsMatch({ username: 'author', password: 'fixture pass-phrasE' }, hashed),
+    ).toBe(false);
+    expect(
+      await localCredentialsMatch(
+        { username: 'intruder', password: 'fixture pass-phrase' },
+        hashed,
+      ),
+    ).toBe(false);
+    expect(await localCredentialsMatch({ username: 'author', password: '' }, hashed)).toBe(false);
+    // With a hash configured, a plain password left in the environment is not accepted.
+    expect(
+      await localCredentialsMatch(
+        { username: 'author', password: 'old-plain-value' },
+        { username: 'author', password: 'old-plain-value', passwordHash },
+      ),
+    ).toBe(false);
+
+    // Installations with only the plain password sign in exactly as before.
+    const plain = { username: 'author', password: 'existing-plain-password', passwordHash: null };
+    expect(
+      await localCredentialsMatch(
+        { username: 'author', password: 'existing-plain-password' },
+        plain,
+      ),
+    ).toBe(true);
+    expect(await localCredentialsMatch({ username: 'author', password: 'wrong' }, plain)).toBe(
+      false,
+    );
+  });
+
+  it('refuses malformed hashes and cost settings outside the accepted range', () => {
+    const salt = 'c2FsdC1maXh0dXJlLXZhbHVl';
+    const hash = 'aGFzaC1maXh0dXJlLXZhbHVlLWhhc2gtZml4dHVyZS12YWx1ZQ';
+    expect(parseLocalPasswordHash(`scrypt:32768:8:1:${salt}:${hash}`)).not.toBeNull();
+    for (const value of [
+      '',
+      'plain-password',
+      `scrypt:1024:8:1:${salt}:${hash}`,
+      `scrypt:33000:8:1:${salt}:${hash}`,
+      `scrypt:2097152:8:1:${salt}:${hash}`,
+      `scrypt:32768:1:1:${salt}:${hash}`,
+      `scrypt:32768:8:9:${salt}:${hash}`,
+      `scrypt:32768:8:1:${salt}:short`,
+      `bcrypt:32768:8:1:${salt}:${hash}`,
+    ]) {
+      expect(parseLocalPasswordHash(value)).toBeNull();
+    }
   });
 
   it('uses only the server-reconstructed socket source and ignores spoofable forwarding headers', () => {

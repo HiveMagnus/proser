@@ -87,6 +87,14 @@ are in the [Compose guide](docs/COMPOSE.md#upgrades-and-recovery).
   example, would let that agent host sign in as any writer. The messages name
   the settings and never print a value. Factory still starts; a later release
   may refuse to. Values written by `scripts/init-compose-env.mjs` pass.
+- Local password sign-in accepts a hashed password. Set
+  `LOCAL_AUTH_PASSWORD_HASH` to the line printed by
+  `scripts/hash-local-password.mjs` (scrypt, also runnable from the image) and
+  remove `LOCAL_AUTH_PASSWORD`, so the environment file no longer holds the
+  password. Installations that keep `LOCAL_AUTH_PASSWORD` sign in exactly as
+  before; when both are set the hash decides and Author logs that the plain
+  value is ignored. See the
+  [Author environment guide](ProserAuthor/docs/ENVIRONMENT.md).
 - A Nova service-principal request is bound to the book its path resource
   belongs to. Factory used to accept a `bookId` from the body or query ahead of
   the workflow run, codex entry, image, finding, review or editorial run named

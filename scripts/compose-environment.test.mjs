@@ -43,6 +43,7 @@ test("Author keeps the sign-in settings existing installations set", () => {
     "LOCAL_AUTH_ENABLED",
     "LOCAL_AUTH_USERNAME",
     "LOCAL_AUTH_PASSWORD",
+    "LOCAL_AUTH_PASSWORD_HASH",
     "NEXTAUTH_SECRET",
     "FACTORY_AUTH_SECRET",
   ]) {
