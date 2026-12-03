@@ -34,6 +34,8 @@ A v2 signed record binds `version`, `grant_id`, `mission_id`, `mission_revision`
 
 Actions are exact service families, including `operations.read` for `GET /api/shared-resource-operations/{operationId}`. Resources are `new` or exact `book:`, `workflow:`, `image:`, `artifact:`, `finding:`, and `review:` identities. Wildcards are rejected. Book grants cover children only after Factory resolves their owning book. New outputs are durably request-owned and cannot be adopted by another request.
 
+The resource in the path decides which book a request acts on. Factory reads the owning book of a workflow run, image, codex entry, finding, review, editorial run or proposal from the database, and a `bookId` in the body or query may only repeat it: a different value is refused with `DELEGATED_RESOURCE_DENIED`, as are two supplied values that disagree. A supplied `bookId` names the book only where the route has no path resource and acts on that value, which means the body of a launch, generation or image mutation, and the query of `GET /api/images/list` and `GET /api/editorial/preferences/export`. It never opens an account-wide read such as the unresolved generation operations, and it never replaces the `new` resource for creating a book. `GET /api/books`, `/api/books/trash`, `/api/books/ai-policies` and `/api/images/list` return only the books or images the grant covers.
+
 ## Fenced mutations
 
 Every Nova `POST`, `PUT`, or `PATCH` accepted by the service-principal path requires these headers:

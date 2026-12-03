@@ -25,6 +25,18 @@ are in the [Compose guide](docs/COMPOSE.md#upgrades-and-recovery).
   remove the old log files and replace both secrets; steps are in
   [UPGRADING.md](UPGRADING.md#unreleased).
 
+- A Nova service-principal request is bound to the book its path resource
+  belongs to. Factory used to accept a `bookId` from the body or query ahead of
+  the workflow run, codex entry, image, finding, review or editorial run named
+  in the path, so a signed grant for one book could reach those resources of
+  another book of the same owner, and some account-wide reads. A supplied
+  `bookId` that disagrees with the path resource, or with another supplied
+  value, is now refused with `DELEGATED_RESOURCE_DENIED`. For a
+  service-principal request the trash and AI-policy listings contain only the
+  books its grant covers. Requests that send no `bookId`, or the correct one,
+  are unchanged. See
+  [Nova provider grants](ProserFactory/docs/NOVA_PROVIDER_GRANTS.md).
+
 ### Changed
 
 - Factory uses `@hivemagnus/canvas-word-codec` 1.3.0 (was 1.1.0) for Word
