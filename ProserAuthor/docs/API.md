@@ -62,6 +62,8 @@ Typed proxy failures:
 - HTTP `502`, `UPSTREAM_RESPONSE_SIZE_REQUIRED` or `UPSTREAM_PUBLICATION_TYPE_INVALID` when a download cannot be safely streamed.
 - HTTP `502`, `Backend unavailable` for other upstream/network failures.
 
+Every relayed response that is not JSON or a generation event stream (an HTML or Markdown export, an image, a package, a publication download) carries `Content-Security-Policy: sandbox; default-src 'none'`, `X-Content-Type-Options: nosniff` and `Content-Disposition: attachment`. Opened directly in a browser it downloads instead of rendering inside the Author origin, where it could act with the writer's session. `fetch` calls and `<img>` sources are unaffected, so in-app export, preview and images work as before.
+
 General JSON responses remain bounded and buffered. Validated publication downloads and authenticated generation SSE use streaming passthrough. Generation streams require `text/event-stream`, renew a 30-second idle timeout as bytes arrive, and are capped at 2 MiB by the proxy.
 
 ## Active route families used by the UI

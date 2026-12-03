@@ -109,6 +109,18 @@ are in the [Compose guide](docs/COMPOSE.md#upgrades-and-recovery).
   agent token the address of the inference backend. Agents receive the model
   and `hostConfigured: true`, as Nova service principals already did. Writers
   signed in through Author still see the address on the Settings page.
+- Author's `/api/*` proxy no longer lets Factory content render as a page of
+  the Author origin. Responses that are not JSON or an event stream (HTML and
+  Markdown exports, images, packages, publication downloads) are sent with
+  `Content-Disposition: attachment`,
+  `Content-Security-Policy: sandbox; default-src 'none'` and
+  `X-Content-Type-Options: nosniff`. An HTML export or an SVG image opened
+  directly at its `/api/...` address used to run in the app's origin with the
+  writer's session. In-app export, preview and images read these responses
+  with `fetch` or as image sources and are unchanged.
+- Upgrade note: opening an `/api/...` export or image address directly in the
+  browser now downloads the file, and Factory's Swagger page is no longer
+  usable through Author (`/api/docs`); open it on the Factory port instead.
 - A Nova service-principal request is bound to the book its path resource
   belongs to. Factory used to accept a `bookId` from the body or query ahead of
   the workflow run, codex entry, image, finding, review or editorial run named

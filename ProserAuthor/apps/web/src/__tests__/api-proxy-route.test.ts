@@ -126,6 +126,68 @@ describe('Factory API proxy', () => {
     expect(response.headers.get('content-disposition')).toContain('Owned_book.pdf');
     expect((await response.arrayBuffer()).byteLength).toBe(bytes.byteLength);
   });
+  it('never lets relayed Factory content run as a page of the Author origin', async () => {
+    authMock.mockResolvedValue({ user: { id: '42', username: 'author', provider: 'iam' } });
+    const { GET } = await import('@/app/api/[...path]/route');
+    const { NextRequest } = await import('next/server');
+    const relay = async (path: string, body: BodyInit, headers: Record<string, string>) => {
+      vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(body, { headers })));
+      return GET(new NextRequest(`https://author.example${path}`));
+    };
+    const confined = (response: Response) => {
+      expect(response.headers.get('content-security-policy')).toBe("sandbox; default-src 'none'");
+      expect(response.headers.get('x-content-type-options')).toBe('nosniff');
+    };
+
+    // An HTML export holds manuscript text: it downloads and cannot script the app.
+    const html = await relay(
+      '/api/books/1/export?format=html',
+      '<!doctype html><script>fixture()</script>',
+      { 'content-type': 'text/html; charset=utf-8' },
+    );
+    expect(html.status).toBe(200);
+    confined(html);
+    expect(html.headers.get('content-disposition')).toBe('attachment');
+    // The in-app export reads the same response with fetch, unchanged.
+    expect(await html.text()).toBe('<!doctype html><script>fixture()</script>');
+
+    for (const [path, type] of [
+      ['/api/images/7/content', 'image/svg+xml'],
+      ['/api/images/7/content', 'image/png'],
+      ['/api/books/1/export?format=markdown', 'text/markdown; charset=utf-8'],
+      ['/api/books/1/creative-package', 'application/zip'],
+    ] as const) {
+      const response = await relay(path, 'fixture-bytes', { 'content-type': type });
+      confined(response);
+      expect(response.headers.get('content-disposition')).toBe('attachment');
+      expect(response.headers.get('content-type')).toBe(type);
+    }
+
+    // JSON API responses are relayed as before.
+    for (const type of ['application/json; charset=utf-8', 'application/problem+json']) {
+      const json = await relay('/api/books', '{"success":true}', { 'content-type': type });
+      expect(json.headers.get('content-security-policy')).toBeNull();
+      expect(json.headers.get('content-disposition')).toBeNull();
+      expect(await json.json()).toEqual({ success: true });
+    }
+
+    // A publication download keeps its checked filename and is confined too.
+    const bytes = new Uint8Array(16).fill(65);
+    const publication = await relay(
+      '/api/books/1/document-publication-artifacts/00000000-0000-4000-8000-000000000001/download',
+      bytes,
+      {
+        'content-length': String(bytes.byteLength),
+        'content-type': 'text/html',
+        'content-disposition': 'attachment; filename="Owned_book.html"',
+        'x-content-sha256': createHash('sha256').update(bytes).digest('hex'),
+      },
+    );
+    confined(publication);
+    expect(publication.headers.get('content-disposition')).toContain('Owned_book.html');
+    expect((await publication.arrayBuffer()).byteLength).toBe(16);
+  });
+
   it('streams a book archive beyond the generic ceiling with its digest and Factory filename', async () => {
     authMock.mockResolvedValue({ user: { id: '42', username: 'author', provider: 'iam' } });
     const bytes = new Uint8Array(9 * 1024 * 1024).fill(80);
@@ -673,6 +735,9 @@ describe('Factory API proxy', () => {
 
     expect(response.status).toBe(200);
     expect(response.headers.get('content-type')).toBe('text/event-stream; charset=utf-8');
+    // An event stream is read by the app, not shown: it is not marked as a download.
+    expect(response.headers.get('content-disposition')).toBeNull();
+    expect(response.headers.get('content-security-policy')).toBeNull();
     expect(response.headers.get('content-length')).toBeNull();
     const reader = response.body!.getReader();
     await expect(reader.read()).resolves.toMatchObject({ done: false, value: firstFrame });
