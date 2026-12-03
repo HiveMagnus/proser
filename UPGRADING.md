@@ -22,6 +22,10 @@ a newer release. The general procedure (back up, switch the checkout and
 
 ## Unreleased
 
+Nothing yet.
+
+## v1.4.0
+
 - **Replace secrets written to old request logs:** earlier releases logged
   every request header, so existing Factory application logs contain bearer
   tokens, `INTERNAL_API_SECRET` and `METRICS_TOKEN`. After the new image is
