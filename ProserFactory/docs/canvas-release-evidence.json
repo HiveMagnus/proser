@@ -4,10 +4,10 @@
   "distributions": [
     {
       "name": "@hivemagnus/canvas-word-engine",
-      "version": "1.2.2",
-      "filename": "hivemagnus-canvas-word-engine-1.2.2.tgz",
-      "integrity": "sha512-NfHnQABf8pC59AcI2Panwfut5PxWRERvOtGZtWIvveU4r5U63jpCSnhcWixW2cLU34QL3iWXc50S9j8vhGmdug==",
-      "sha256": "e3d4615cbf07fa874a5aa0b63bf8177fdde4f1f5a0ea70b5bb43f8e0e51dd48a",
+      "version": "1.2.3",
+      "filename": "hivemagnus-canvas-word-engine-1.2.3.tgz",
+      "integrity": "sha512-ACWZGfjSZe2EkWVg7PYI6zvMhIhQTTNybECfpgQ+f3uOFG4BID0fMnJGlzF1jnw2rWRk/9OH6MvJoeN8n0st6A==",
+      "sha256": "dcf85d7991cd476c2f63a054eaeebdf823c6d313c81c8a06c5b80a173a274ba4",
       "files": [
         {
           "path": "dist/build-manifest.json",
@@ -15,7 +15,7 @@
         },
         {
           "path": "dist/canvas-word-engine.js",
-          "size": 930026
+          "size": 932279
         },
         {
           "path": "dist/types/editor/core/accessibility/Accessibility.d.ts",
@@ -1179,7 +1179,7 @@
         },
         {
           "path": "dist/types/editor/utils/index.d.ts",
-          "size": 2558
+          "size": 2623
         },
         {
           "path": "dist/types/editor/utils/lineHeight.d.ts",
@@ -1247,7 +1247,7 @@
         },
         {
           "path": "package.json",
-          "size": 1736
+          "size": 1762
         },
         {
           "path": "README.md",
@@ -1255,7 +1255,7 @@
         },
         {
           "path": "UPSTREAM.md",
-          "size": 15558
+          "size": 19671
         }
       ]
     },
@@ -1808,7 +1808,7 @@
   "coreBundledModules": [
     {
       "filename": "canvas-word-engine.js",
-      "sha256": "37959a0bb1553e813912c752c675ecce71a61933f7fa6e4911010305e1935c6f",
+      "sha256": "733b3d332a52708ba149e6429b89c003fa091aea0657969e61461ba2d737c9dc",
       "modules": [
         "\u0000rolldown/runtime.js",
         "package.json",

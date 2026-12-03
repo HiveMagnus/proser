@@ -54,6 +54,8 @@ describe('page Content Security Policy', () => {
       expect(policy).toContain("frame-ancestors 'none'");
       expect(policy).toContain("object-src 'none'");
       expect(policy).toContain("base-uri 'self'");
+      // A form in pasted or imported markup cannot post to another site.
+      expect(policy).toMatch(/(^|; )form-action 'self'(;|$)/);
     }
     // Next.js reads the nonce for its own scripts from the forwarded request headers.
     expect(first?.headers.get('x-middleware-request-x-nonce')).toBe(nonces[0]);
@@ -62,6 +64,26 @@ describe('page Content Security Policy', () => {
   it('leaves API responses to Factory', async () => {
     const response = await visit('https://author.example/api/books', { user: { id: '1' } });
     expect(response?.headers.get('content-security-policy')).toBeNull();
+  });
+
+  it('keeps form submissions on this origin for every page and static response', async () => {
+    const { contentSecurityPolicy } = await import('@/lib/content-security-policy');
+    for (const development of [false, true]) {
+      const directives = contentSecurityPolicy('bm9uY2U=', development).split('; ');
+      expect(directives.filter((directive) => directive.startsWith('form-action '))).toEqual([
+        "form-action 'self'",
+      ]);
+    }
+    // The static policy reaches responses the proxy adds no nonce policy to.
+    const nextConfig = (await import('../../next.config.js')).default as {
+      headers: () => Promise<
+        Array<{ source: string; headers: Array<{ key: string; value: string }> }>
+      >;
+    };
+    const pages = (await nextConfig.headers()).find((rule) => rule.source === '/((?!api/).*)');
+    const staticPolicy = pages?.headers.find((header) => header.key === 'Content-Security-Policy');
+    expect(staticPolicy?.value.split('; ')).toContain("form-action 'self'");
+    expect(staticPolicy?.value).toContain("frame-ancestors 'none'");
   });
 });
 

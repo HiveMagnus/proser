@@ -6,6 +6,10 @@ are in the [Compose guide](docs/COMPOSE.md#upgrades-and-recovery).
 
 ## Unreleased
 
+Nothing yet.
+
+## v1.4.0 (2026-12-03)
+
 ### Security
 
 - Dependencies with published advisories are updated through the pinned
@@ -13,7 +17,7 @@ are in the [Compose guide](docs/COMPOSE.md#upgrades-and-recovery).
   responses; Factory uses it through its headless browser client),
   `minimatch` 11.0.9, `glob` 14.0.7 and `cross-spawn` 7.1.2 (development and
   build tooling). `npm audit` in Factory and `pnpm audit` in Author report no
-  known vulnerabilities again.
+  known vulnerabilities again. (#63)
 - Factory's request log no longer stores credentials. The values of
   `Authorization`, `Proxy-Authorization`, `Cookie`, `Set-Cookie`,
   `X-Internal-Secret`, `X-Metrics-Token`, `X-API-Key`, `API-Key` and any header
@@ -24,12 +28,12 @@ are in the [Compose guide](docs/COMPOSE.md#upgrades-and-recovery).
   service account only (`0600`), and application logs older than
   `PROSER_APP_LOG_RETENTION_HOURS` (default 168, seven days) are removed at
   startup, as prompt logs already were. Prompt-log retention now also runs on
-  the first start of a day.
+  the first start of a day. (#63)
 - Upgrade note: earlier releases wrote every request header to the application
   log, so existing `backend-*.log` files hold bearer tokens,
   `INTERNAL_API_SECRET` and `METRICS_TOKEN` in plain text. After upgrading,
   remove the old log files and replace both secrets; steps are in
-  [UPGRADING.md](UPGRADING.md#unreleased).
+  [UPGRADING.md](UPGRADING.md#v140).
 - Agent tokens no longer carry the account owner's full authority. Resetting a
   book (`POST /api/books/:bookId/reset`), changing its AI policy
   (`PUT /api/books/:bookId/ai-policy`) and exporting its whole archive
@@ -46,6 +50,7 @@ are in the [Compose guide](docs/COMPOSE.md#upgrades-and-recovery).
   bundled Hermes plugin calls. The provisioning script keeps `scopes` and
   `books` when it rotates a secret. See
   [what an agent may do](ProserFactory/deploy/README.md#what-an-agent-may-do).
+  (#63)
 - Upgrade note: an agent that called book reset, the AI-policy switch or the
   archive export directly must have the matching scope added to its credential
   entry. Agents that sign with the shared `HERMES_AGENT_AUTH_SECRET` cannot be
@@ -57,7 +62,7 @@ are in the [Compose guide](docs/COMPOSE.md#upgrades-and-recovery).
   account) pair, and only failed attempts count. Failures from other addresses
   add a 1.5 second wait to attempts on that account and never refuse a correct
   password. `compose.yml` now passes `LOCAL_AUTH_TRUSTED_PROXY_HOPS` and
-  `LOCAL_AUTH_TRUSTED_PROXY_PEERS` to Author.
+  `LOCAL_AUTH_TRUSTED_PROXY_PEERS` to Author. (#63)
 - Upgrade note: behind a reverse proxy every client reaches Author from the
   proxy's address and shares one sign-in limit until the proxy is trusted. Set
   `LOCAL_AUTH_TRUSTED_PROXY_HOPS=1` and `LOCAL_AUTH_TRUSTED_PROXY_PEERS` as
@@ -71,7 +76,7 @@ are in the [Compose guide](docs/COMPOSE.md#upgrades-and-recovery).
   sign-in, the not-yet-linked account of `writer`. Author now sends the
   username as issued (trimmed, lower-cased), and Factory links only the
   account whose handle is exactly `iam:<username>`. Accounts already linked
-  resolve by Oathweave subject and are unaffected.
+  resolve by Oathweave subject and are unaffected. (#63)
 - Upgrade note: a writer whose Oathweave username contains an `@`, and who has
   not signed in through Oathweave yet, is no longer linked to the earlier
   account stored under the part before the `@`. That writer gets a new, empty
@@ -82,7 +87,7 @@ are in the [Compose guide](docs/COMPOSE.md#upgrades-and-recovery).
   existing account by username or email while
   `ALLOW_LEGACY_IDENTITY_RECONCILIATION=true`. With that migration flag on, an
   agent host could name a writer in its `username` claim and take over the
-  writer's account.
+  writer's account. (#63)
 - Factory checks its secrets at startup and writes a `SECURITY:` warning to
   its log and to standard error (visible in `docker compose logs factory`) for
   each of `FACTORY_AUTH_SECRET`, `INTERNAL_API_SECRET`, `METRICS_TOKEN`,
@@ -91,7 +96,7 @@ are in the [Compose guide](docs/COMPOSE.md#upgrades-and-recovery).
   hold the same value. An agent secret equal to `FACTORY_AUTH_SECRET`, for
   example, would let that agent host sign in as any writer. The messages name
   the settings and never print a value. Factory still starts; a later release
-  may refuse to. Values written by `scripts/init-compose-env.mjs` pass.
+  may refuse to. Values written by `scripts/init-compose-env.mjs` pass. (#63)
 - Local password sign-in accepts a hashed password. Set
   `LOCAL_AUTH_PASSWORD_HASH` to the line printed by
   `scripts/hash-local-password.mjs` (scrypt, also runnable from the image) and
@@ -99,13 +104,13 @@ are in the [Compose guide](docs/COMPOSE.md#upgrades-and-recovery).
   password. Installations that keep `LOCAL_AUTH_PASSWORD` sign in exactly as
   before; when both are set the hash decides and Author logs that the plain
   value is ignored. See the
-  [Author environment guide](ProserAuthor/docs/ENVIRONMENT.md).
+  [Author environment guide](ProserAuthor/docs/ENVIRONMENT.md). (#63)
 - Factory's `/health`, `/health/queue` and `/health/redis` answer callers
   without credentials with status words only. The release version, revision,
   build, queue counts and the error text of a failing database or Redis are
   returned only when the request carries `X-Metrics-Token`. The `status` field
   and `services.database.status` / `services.redis.status` are unchanged, so
-  liveness probes keep working.
+  liveness probes keep working. (#63)
 - Upgrade note: a script that read `version` or `commit` from `/health` must
   send the metrics token
   (`curl -H "x-metrics-token: $METRICS_TOKEN" …/health`); the release smoke
@@ -113,7 +118,7 @@ are in the [Compose guide](docs/COMPOSE.md#upgrades-and-recovery).
 - `GET /api/models/settings` and `GET /api/models/status` no longer tell an
   agent token the address of the inference backend. Agents receive the model
   and `hostConfigured: true`, as Nova service principals already did. Writers
-  signed in through Author still see the address on the Settings page.
+  signed in through Author still see the address on the Settings page. (#63)
 - Author's `/api/*` proxy no longer lets Factory content render as a page of
   the Author origin. Responses that are not JSON or an event stream (HTML and
   Markdown exports, images, packages, publication downloads) are sent with
@@ -122,7 +127,7 @@ are in the [Compose guide](docs/COMPOSE.md#upgrades-and-recovery).
   `X-Content-Type-Options: nosniff`. An HTML export or an SVG image opened
   directly at its `/api/...` address used to run in the app's origin with the
   writer's session. In-app export, preview and images read these responses
-  with `fetch` or as image sources and are unchanged.
+  with `fetch` or as image sources and are unchanged. (#63)
 - Upgrade note: opening an `/api/...` export or image address directly in the
   browser now downloads the file, and Factory's Swagger page is no longer
   usable through Author (`/api/docs`); open it on the Factory port instead.
@@ -136,7 +141,35 @@ are in the [Compose guide](docs/COMPOSE.md#upgrades-and-recovery).
   service-principal request the trash and AI-policy listings contain only the
   books its grant covers. Requests that send no `bookId`, or the correct one,
   are unchanged. See
-  [Nova provider grants](ProserFactory/docs/NOVA_PROVIDER_GRANTS.md).
+  [Nova provider grants](ProserFactory/docs/NOVA_PROVIDER_GRANTS.md). (#63)
+- The manuscript editor uses `@hivemagnus/canvas-word-engine` 1.2.3 (was
+  1.2.2). Pasted HTML could leave a form attached to the Proser page: a field
+  named like a property of the form (`<input name="attributes">`) hid the
+  form's attributes from the paste sanitizer, and an attribute name the
+  browser refuses to set stopped the conversion before its working copy was
+  removed. The Content-Security-Policy stopped the script, but the form stayed
+  visible and could post to another site. A pasted form is now imported as
+  plain content, such attribute names are dropped and the working copy is
+  always removed. A pasted table nested many levels deep no longer freezes the
+  tab, a copied fragment kept in browser storage is checked before it is
+  pasted, and saving an image follows only HTTP(S), `blob:` and `data:image/`
+  sources. The Canvas dependency ledger, release evidence and SBOM are
+  regenerated.
+- Upgrade note: HTML copied out of the editor carries a link's address only
+  for HTTP(S) and `mailto:` links; a `tel:`, `ftp:` or other target keeps its
+  text without an address. Proser saves only HTTP(S) links, so saved
+  manuscripts and exports are unchanged. A pasted table inside a table cell is
+  imported once, inside that cell, instead of also adding its rows to the
+  outer table; Proser still refuses to save a table inside a cell. Tables,
+  lists and headings nested more than 32 deep are pasted as text.
+- Forms on Author pages submit only to the Proser origin. The page
+  Content-Security-Policy, and the static policy on Author responses that get
+  no per-request policy (the offline page, for example), now carry
+  `form-action 'self'`, which `default-src` does not cover. A form that reaches
+  a page in pasted or imported markup could otherwise post what a writer types
+  into it to another site. Proser's own forms are handled in the page, and
+  Oathweave sign-in is a request from the page followed by a redirect, not a
+  form submission, so nothing to configure.
 
 ### Changed
 
@@ -150,11 +183,34 @@ are in the [Compose guide](docs/COMPOSE.md#upgrades-and-recovery).
   paragraph instead of an invalid cell, and matching East Asian or complex-script
   fonts and switched-off `bidi`, `rtl`, `titlePg` and `evenAndOddHeaders` are no
   longer reported as losses. The Canvas dependency ledger, release evidence and
-  SBOM are regenerated.
+  SBOM are regenerated. (#62)
 - Upgrade note: a Word document with an external theme, template, image or OLE
   relationship is now refused with `UNSAFE_DOCUMENT_RELATIONSHIP` (previously an
   external theme was reported as `THEME_UNAVAILABLE` and imported). No data
   migration; existing originals and imports are unchanged.
+
+### Upgrade notes (from v1.3.0)
+
+- **Remove old request logs and replace two secrets.** Releases up to v1.3.0
+  wrote every request header to Factory's application log. After the new image
+  runs, remove the old `backend-*.log` files and set new values for
+  `INTERNAL_API_SECRET` and `METRICS_TOKEN`. Steps are in
+  [UPGRADING.md](UPGRADING.md#v140).
+- **Agents:** agent tokens are refused book reset, the AI-policy switch and
+  the whole-book archive export unless their `HERMES_AGENT_CREDENTIALS` entry
+  lists the matching scope. The bundled Hermes plugin calls none of them, so
+  existing entries need no change.
+- **Health checks:** `/health` returns `version`, `commit` and `build` only to
+  a request that sends `X-Metrics-Token`. Probes that read `status` are
+  unaffected.
+- **Check the startup log** for `SECURITY:` lines, which name secrets that are
+  shorter than 32 characters or shared between two settings.
+- **Optional settings:** `LOCAL_AUTH_PASSWORD_HASH`,
+  `PROSER_APP_LOG_RETENTION_HOURS`, and the `scopes` and `books` fields of an
+  agent credential entry. Use this release's `compose.yml`, which passes the
+  new variables and the trusted-proxy settings to the containers.
+- **No database migration** and no change to the document enforcement guards.
+  Rolling back to v1.3.0 is a matter of running its image with its settings.
 
 ## v1.3.0 (2026-11-29)
 

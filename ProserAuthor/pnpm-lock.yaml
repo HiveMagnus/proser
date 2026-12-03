@@ -349,8 +349,8 @@ importers:
   packages/canvas-engine:
     dependencies:
       '@hivemagnus/canvas-word-engine':
-        specifier: 1.2.2
-        version: 1.2.2
+        specifier: 1.2.3
+        version: 1.2.3
     devDependencies:
       typescript:
         specifier: ^6.0.3
@@ -375,8 +375,8 @@ importers:
   packages/editor:
     dependencies:
       '@hivemagnus/canvas-word-engine':
-        specifier: 1.2.2
-        version: 1.2.2
+        specifier: 1.2.3
+        version: 1.2.3
       '@hivemagnus/proser-contracts':
         specifier: workspace:^
         version: link:../contracts
@@ -614,8 +614,8 @@ packages:
   '@floating-ui/utils@0.2.12':
     resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
 
-  '@hivemagnus/canvas-word-engine@1.2.2':
-    resolution: {integrity: sha512-im32Ndcv8Mc0A+m0AdNaNFI8TcqZ4HidJgHbhjSbmCorW1oxx3/ZeZLfohOWDmh7s8fSKDAQScFzWN+tzZc6bw==}
+  '@hivemagnus/canvas-word-engine@1.2.3':
+    resolution: {integrity: sha512-FfYsFOGqTVD7Ls0AsWmYz6KAK/Z4UEYDEmP3w1U1evOsv20RrBw1wBTciCxQsVPBZu1obxjKqYM91TAL5CnFTw==}
 
   '@hivemagnus/hive-common@0.11.1':
     resolution: {integrity: sha512-HWPhuSg6wpO1YSCRirsKSWuBM0lvGi8U0hYg7iSMGxBsdQUPzR59uNP1v+ntH/gA6Ud6cKdqdQpgHHZrfhlaPw==}
@@ -3064,7 +3064,7 @@ snapshots:
 
   '@floating-ui/utils@0.2.12': {}
 
-  '@hivemagnus/canvas-word-engine@1.2.2': {}
+  '@hivemagnus/canvas-word-engine@1.2.3': {}
 
   '@hivemagnus/hive-common@0.11.1':
     dependencies:
