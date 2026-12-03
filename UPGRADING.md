@@ -51,6 +51,12 @@ a newer release. The general procedure (back up, switch the checkout and
   `.env.compose` and recreate Author. Check that the proxy sets
   `X-Forwarded-For` first: Author answers `400` to a trusted proxy that does
   not. Installations that use Oathweave sign-in, or no proxy, need nothing.
+- **Oathweave usernames containing `@`:** the first Oathweave sign-in now
+  links an earlier account only on an exact username match. If a writer's
+  Oathweave username contains an `@` and they have not yet signed in through
+  Oathweave, their earlier account (stored under the part before the `@`) is
+  not linked and they see an empty library. Check for this before upgrading;
+  writers who have already signed in through Oathweave are unaffected.
 - **Application log retention:** Factory now removes `backend-*.log` files
   older than seven days at startup. Set `PROSER_APP_LOG_RETENTION_HOURS` to
   keep them for longer or shorter.

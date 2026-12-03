@@ -3,6 +3,7 @@ import { createLocalJWKSet, exportJWK, generateKeyPair, SignJWT } from 'jose';
 
 import {
   oathweaveJwksUrl,
+  normalizeOathweaveUsername,
   oathweaveProfile,
   readOathweaveOidcConfig,
   resetOathweaveOidcCachesForTests,
@@ -97,6 +98,15 @@ describe('Oathweave profile', () => {
       iamRoles: ['author'],
       oathweaveSubject: 'user-uuid',
     });
+  });
+
+  it('keeps the username exactly as issued, including anything after an @', () => {
+    expect(
+      oathweaveProfile({ sub: 'user-uuid', preferred_username: ' Writer@Other.Example ' })
+        .iamUsername,
+    ).toBe('writer@other.example');
+    expect(normalizeOathweaveUsername('Writer')).toBe('writer');
+    expect(normalizeOathweaveUsername('writer@other.example')).not.toBe('writer');
   });
 
   it('refuses claims without a subject or username', () => {

@@ -207,13 +207,15 @@ export async function verifyOathweaveIdToken(
   return payload;
 }
 
+/**
+ * The Oathweave username exactly as issued, trimmed and lower-cased. Nothing
+ * after an `@` is dropped: `writer@other.example` is a different person from
+ * `writer` and must never resolve to the same Proser account.
+ */
 export function normalizeOathweaveUsername(value: unknown): string {
-  const raw = String(value ?? '')
+  return String(value ?? '')
     .trim()
     .toLowerCase();
-  if (!raw) return '';
-  const atIndex = raw.indexOf('@');
-  return atIndex > 0 ? raw.slice(0, atIndex) : raw;
 }
 
 export interface OathweaveProfileUser {

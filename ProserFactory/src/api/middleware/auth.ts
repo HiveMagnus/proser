@@ -448,7 +448,9 @@ function isUniqueConstraintError(error: unknown): boolean {
  * Resolve an Oathweave OIDC session to its account, keyed on the Oathweave
  * subject. The first OIDC sign-in links the account the former password relay
  * created for the same username (`iam:<username>`), which keeps its handle so
- * existing sessions and agent delegations still reach it. A username whose account is
+ * existing sessions and agent delegations still reach it. The username must
+ * match exactly: Author sends it as Oathweave issued it, so `name@host` never
+ * links the account of `name`. A username whose account is
  * already linked to another subject (a renamed or reused Oathweave username) is
  * never handed over: that subject gets an account of its own.
  */
@@ -472,7 +474,10 @@ async function ensureOathweaveUser(payload: BackendTokenPayload, identity: Resol
     if (bySubject) return resolved(bySubject);
 
     const byHandle = identity.githubId ? await prisma.user.findUnique({ where: { githubId: identity.githubId } }) : null;
-    if (byHandle && byHandle.oathweaveSubject === null) {
+    // Only the account whose handle is exactly `iam:<username>` for the
+    // username in this token is linked; a near match never is.
+    const exactHandle = identity.githubId === `iam:${identity.username.trim().toLowerCase()}`;
+    if (byHandle && byHandle.oathweaveSubject === null && exactHandle) {
       // The link and its audit record commit together, for the suite audit export.
       const linked = await prisma.$transaction(async (tx) => {
         const result = await tx.user.updateMany({ where: { id: byHandle.id, oathweaveSubject: null }, data: { oathweaveSubject: subject } });
@@ -489,7 +494,7 @@ async function ensureOathweaveUser(payload: BackendTokenPayload, identity: Resol
 
     const githubId = byHandle || !identity.githubId ? `oathweave:${subject}` : identity.githubId;
     if (byHandle) {
-      logger.warn({ existingUserId: byHandle.id, githubId: byHandle.githubId }, 'Oathweave username belongs to an account linked to another subject; using a separate account');
+      logger.warn({ existingUserId: byHandle.id, githubId: byHandle.githubId }, 'Oathweave username belongs to an account linked to another subject, or is not an exact match; using a separate account');
     }
     try {
       const created = await prisma.$transaction(async (tx) => {

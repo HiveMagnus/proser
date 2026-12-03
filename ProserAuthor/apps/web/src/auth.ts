@@ -12,6 +12,7 @@ import {
 import { isGitHubAccountAllowed, parseGitHubAllowedIds } from '@/lib/github-allow-list';
 import {
   OATHWEAVE_PROVIDER_ID,
+  normalizeOathweaveUsername,
   oathweaveProfile,
   readOathweaveOidcConfig,
   verifyOathweaveIdToken,
@@ -230,7 +231,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         } else if (account?.provider === OATHWEAVE_PROVIDER_ID) {
           // Neither the ID token nor the access token is kept in the session.
           token.sub = account.providerAccountId;
-          token.username = normalizeIamUsername(user.iamUsername);
+          token.username = normalizeOathweaveUsername(user.iamUsername);
           token.roles = user.iamRoles;
           token.provider = OATHWEAVE_PROVIDER_ID;
           token.oathweaveSubject = account.providerAccountId;

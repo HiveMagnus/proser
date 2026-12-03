@@ -179,8 +179,13 @@ async function buildAuthorizationHeader(expectedIdentity: string | null) {
   // subject comes with it: Factory keys the account on the subject and links
   // it to the relay's account on the first OIDC sign-in.
   const oathweave = providerKey === 'oathweave';
-  const username =
-    providerKey === 'iam' || oathweave ? normalizeIamUsername(rawUsername) : rawUsername;
+  // An Oathweave username is used exactly as issued: dropping what follows an
+  // `@` would let `writer@other.example` reach the account of `writer`.
+  const username = oathweave
+    ? rawUsername.trim().toLowerCase()
+    : providerKey === 'iam'
+      ? normalizeIamUsername(rawUsername)
+      : rawUsername;
   const oathweaveSubject =
     oathweave && typeof user.oathweaveSubject === 'string' && user.oathweaveSubject
       ? user.oathweaveSubject

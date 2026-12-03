@@ -59,6 +59,19 @@ are in the [Compose guide](docs/COMPOSE.md#upgrades-and-recovery).
   described in
   [the Compose guide](docs/COMPOSE.md#access-from-another-machine). Both are
   off by default and installations that leave them unset behave as before.
+- The first Oathweave sign-in links an existing account only when the
+  Oathweave username matches it exactly. Author used to drop everything after
+  an `@` in `preferred_username`, so an Oathweave user named
+  `writer@other.example` was given the handle `iam:writer` and, on a first
+  sign-in, the not-yet-linked account of `writer`. Author now sends the
+  username as issued (trimmed, lower-cased), and Factory links only the
+  account whose handle is exactly `iam:<username>`. Accounts already linked
+  resolve by Oathweave subject and are unaffected.
+- Upgrade note: a writer whose Oathweave username contains an `@`, and who has
+  not signed in through Oathweave yet, is no longer linked to the earlier
+  account stored under the part before the `@`. That writer gets a new, empty
+  account and Factory logs `using a separate account`. Linking the earlier
+  account then needs an operator change to `users.oathweave_subject`.
 - A Nova service-principal request is bound to the book its path resource
   belongs to. Factory used to accept a `bookId` from the body or query ahead of
   the workflow run, codex entry, image, finding, review or editorial run named

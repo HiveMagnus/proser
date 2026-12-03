@@ -418,6 +418,24 @@ describe('Factory API proxy', () => {
       oathweaveSubject: 'oathweave-user-uuid',
     });
 
+    // An Oathweave username is sent exactly as issued. `name@host` is another
+    // person than `name` and must not be given the handle `iam:name`.
+    authMock.mockResolvedValue({
+      user: {
+        id: 'other-user-uuid',
+        username: 'Fixture-Author@Other.Example',
+        provider: 'oathweave',
+        oathweaveSubject: 'other-user-uuid',
+      },
+    });
+    await GET(new NextRequest('https://author.example/api/books'));
+    expect(await claims()).toMatchObject({
+      sub: 'iam:fixture-author@other.example',
+      githubId: 'iam:fixture-author@other.example',
+      username: 'fixture-author@other.example',
+      oathweaveSubject: 'other-user-uuid',
+    });
+
     // Relay and local sessions are sent exactly as before, without a subject.
     authMock.mockResolvedValue({
       user: { id: 'oathweave-user-uuid', username: 'fixture-author', provider: 'iam' },
