@@ -29,7 +29,7 @@ DATABASE_URL=postgresql://unused:fixture-only@127.0.0.1:5432/unused_fixture npm 
 
 | Option                   | Purpose                                              |
 | ------------------------ | ---------------------------------------------------- |
-| `--model <name>`         | Override the active model, for example `qwen3.6-35b` |
+| `--model <name>`         | Override the active model, for example `Qwen4-35B-A3B` |
 | `--temperature <0..2>`   | Override generation temperature                      |
 | `--inference-host <url>` | Override the OpenAI-compatible endpoint              |
 | `-h`, `--help`           | Show help                                            |

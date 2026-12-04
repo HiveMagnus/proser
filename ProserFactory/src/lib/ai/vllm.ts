@@ -180,7 +180,7 @@ interface Item {
 }
 
 export const DEFAULT_INFERENCE_BASE_URL = 'http://127.0.0.1:8000';
-export const DEFAULT_INFERENCE_MODEL = 'qwen3.6-35b';
+export const DEFAULT_INFERENCE_MODEL = 'Qwen4-35B-A3B';
 export const DEFAULT_INFERENCE_BACKEND = 'llamacpp';
 
 type InferenceBackend = 'ollama' | 'llamacpp' | 'vllm';

@@ -35,7 +35,7 @@ yargs(hideBin(process.argv))
   .usage('$0 <command> [options]')
   // Global options (applied before any command)
   .option('model', {
-    describe: 'Override AI model (e.g., qwen3.6-35b)',
+    describe: 'Override AI model (e.g., Qwen4-35B-A3B)',
     type: 'string',
     global: true,
   })

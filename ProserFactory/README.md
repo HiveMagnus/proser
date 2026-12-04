@@ -220,7 +220,7 @@ Inference defaults:
 - INFERENCE_API_KEY: optional bearer credential sent to the inference endpoint
 - INFERENCE_REQUIRE_API_KEY: `true` refuses to start without a 32+ character key for a non-loopback endpoint (default: false)
 - OLLAMA_BASE_URL: Compatibility alias for the inference endpoint (default: http://127.0.0.1:8000)
-- OLLAMA_MODEL: Compatibility alias for the served model name (default: qwen3.6-35b)
+- OLLAMA_MODEL: Compatibility alias for the served model name (default: Qwen4-35B-A3B)
 
 Optional:
 
@@ -259,7 +259,7 @@ DATABASE_POOL_SIZE=20
 INFERENCE_BACKEND=llamacpp
 INFERENCE_HOST=http://127.0.0.1:8000
 OLLAMA_BASE_URL=http://127.0.0.1:8000
-OLLAMA_MODEL=qwen3.6-35b
+OLLAMA_MODEL=Qwen4-35B-A3B
 MAX_CONTEXT_TOKENS=150000
 RAG_TOKEN_BUDGET=120000
 RAG_MAX_CHUNKS=240
