@@ -5,7 +5,7 @@ const args = Object.fromEntries(process.argv.slice(2).map((arg) => {
   return [key, value];
 }));
 const baseUrl = String(args.url ?? process.env.INFERENCE_HOST ?? 'http://127.0.0.1:8000').replace(/\/+$/, '');
-const model = String(args.model ?? process.env.OLLAMA_MODEL ?? 'qwen3.6-35b');
+const model = String(args.model ?? process.env.OLLAMA_MODEL ?? 'Qwen4-35B-A3B');
 const iterations = Math.max(1, Number(args.iterations ?? 5));
 const apiKey = String(process.env.INFERENCE_API_KEY ?? '').trim();
 if (!apiKey) throw new Error('INFERENCE_API_KEY is required');
@@ -35,7 +35,7 @@ const workflowTools = [
 ].map(([name, properties, required]) => ({ type: 'function', function: { name, description: `Use ${name} for its named Proser action.`, parameters: { type: 'object', additionalProperties: false, properties, required } } }));
 
 const toolCases = [
-  ['Run a full quality review of book 33 with qwen3.6-35b.', 'proser_quality_review'],
+  [`Run a full quality review of book 33 with ${model}.`, 'proser_quality_review'],
   ['Improve book 33 using review run 3f2504e0-4f89-41d3-9a0c-0305e82c3301.', 'proser_improve_quality'],
   ['In scene 48 of book 33, make the doorway timing unambiguous.', 'proser_guided_improve'],
   ['Get status for workflow 3f2504e0-4f89-41d3-9a0c-0305e82c3301.', 'proser_workflow_status'],

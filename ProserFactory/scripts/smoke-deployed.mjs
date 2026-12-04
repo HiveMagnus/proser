@@ -629,7 +629,7 @@ async function testWorkflowLifecycle(user) {
     const body = {
       bookId: globalBookId,
       scope: { type: "book" },
-      model: "qwen3.6-35b",
+      model: "Qwen4-35B-A3B",
       rubricVersion: "smoke-v1",
     };
     const workflowHeaders = {
@@ -708,7 +708,7 @@ async function testWorkflowLifecycle(user) {
 
     const findings = await request(
       "GET",
-      `/api/books/${globalBookId}/findings?state=open&model=qwen3.6-35b&severity=high&scope=scene&limit=1`,
+      `/api/books/${globalBookId}/findings?state=open&model=Qwen4-35B-A3B&severity=high&scope=scene&limit=1`,
       null,
       authHeaders(user),
     );

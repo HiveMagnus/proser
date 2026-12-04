@@ -76,7 +76,7 @@ export default function SettingsPage() {
 
   // ── AI Config state ──
   const [inferenceUrl, setInferenceUrl] = useState('http://127.0.0.1:8000');
-  const [defaultModel, setDefaultModel] = useState('qwen3.6-35b');
+  const [defaultModel, setDefaultModel] = useState('Qwen4-35B-A3B');
   const [availableModels, setAvailableModels] = useState<InferenceModel[]>([]);
   const [modelsLoading, setModelsLoading] = useState(false);
   const [modelsError, setModelsError] = useState('');

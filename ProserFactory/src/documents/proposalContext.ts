@@ -16,7 +16,7 @@ export function proposalContextBudget(targets: FrozenDocumentTarget[]) {
       process.env.MAX_CONTEXT_TOKENS ??
       32768,
   );
-  if (!Number.isSafeInteger(capacity) || capacity < 8192 || capacity > 150000)
+  if (!Number.isSafeInteger(capacity) || capacity < 8192 || capacity > 196608)
     throw new DocumentError(
       "DOCUMENT_CONTEXT_CONFIGURATION_INVALID",
       "Configure a supported document inference context limit.",

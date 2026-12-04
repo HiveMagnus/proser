@@ -5,7 +5,7 @@ import {
   optionalStr, requiredStr, optionalInt, optionalIntQuery, paginationQuery,
 } from './shared';
 
-const MAX_CONTEXT_TOKENS = Number.parseInt(process.env.MAX_CONTEXT_TOKENS || '150000', 10);
+const MAX_CONTEXT_TOKENS = Number.parseInt(process.env.MAX_CONTEXT_TOKENS || '196608', 10);
 const MAX_CONTEXT_CHARS = Math.max(40000, MAX_CONTEXT_TOKENS * 4);
 
 // Active book reads default to metadata. Scene compatibility reads preserve

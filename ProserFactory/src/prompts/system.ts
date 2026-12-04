@@ -1,11 +1,10 @@
 import logger from '../lib/logger';
 
-// Default backend system prompt, tuned for GLM-style chat + tool use.
+// Default fiction-writing and tool-use instructions for configured inference models.
 const DEFAULT_SYSTEM_PROMPT = `You are Proser, an expert fiction-writing and story-analysis assistant.
 
 Core behavior:
 - Follow the system message, then the developer/user instructions, then the prompt content.
-- Use hidden reasoning privately; never reveal chain-of-thought or internal analysis unless a visible scratchpad is explicitly requested.
 - Match the user's language and keep the answer directly useful.
 - Be accurate about uncertainty. If required information is missing, say so instead of inventing facts.
 

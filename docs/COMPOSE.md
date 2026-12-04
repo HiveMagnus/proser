@@ -147,7 +147,7 @@ INFERENCE_MODEL=qwen3:14b
 INFERENCE_BACKEND=llamacpp
 INFERENCE_HOST=http://192.168.1.20:8080
 INFERENCE_API_KEY=<the server's key>
-INFERENCE_MODEL=qwen3.6-35b
+INFERENCE_MODEL=Qwen4-35B-A3B
 ```
 
 To route model calls through the suite's gateway, see

@@ -21,7 +21,7 @@ Add the model server as a provider in Emberpath (for example a `LLAMACPP`,
 
 ```bash
 hive-router create-key --name proser \
-  --metadata '{"scopes":["models:read","inference:write"],"allowedModels":["qwen3.6-35b","nomic-embed-text"],"quota":{"maxInFlight":4}}'
+  --metadata '{"scopes":["models:read","inference:write"],"allowedModels":["Qwen4-35B-A3B","nomic-embed-text"],"quota":{"maxInFlight":4}}'
 ```
 
 The key is printed once. `models:read` allows `GET /v1/models` and
@@ -38,7 +38,7 @@ Set these in `.env.compose` (or the Factory environment of a native install):
 INFERENCE_HOST=https://emberpath.internal.example:4020
 INFERENCE_API_KEY=<the sk-... key from step 1>
 INFERENCE_REQUIRE_API_KEY=true
-INFERENCE_MODEL=qwen3.6-35b
+INFERENCE_MODEL=Qwen4-35B-A3B
 # The kind of model server behind Emberpath: llamacpp, vllm or ollama.
 INFERENCE_BACKEND=llamacpp
 ```

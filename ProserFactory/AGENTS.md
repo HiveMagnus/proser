@@ -83,7 +83,7 @@ reporting publication complete.
 - **Prompts**: Define in `@/config/prompts.ts`, access via `@/prompts/service`.
 - **Prose generation**: Use `SceneProseService` — never call the inference backend directly. It automatically sizes `maxTokens` proportional to `targetWords` (`Math.max(512, ceil(targetWords * 1.8))`), and post-processes output with `stripReasoningPreamble()` to remove any planning text that leaks through.
 - **Mobile command revisions**: `POST /api/generate/prose/command-revise` is the backend contract for the mobile Studio command bar. It validates `bookId`, accepts `scope: "scene" | "paragraph"`, and delegates to `SceneProseService.reviewProse`.
-- **Reasoning tokens**: The default prose model is `qwen3.6-35b` on llama.cpp. `VllmService` sends `chat_template_kwargs.enable_thinking=false` by default and returns only `content`; `reasoning_content` / `delta.reasoning` are captured into `lastInferenceMetadata` when `AI_CAPTURE_REASONING_ENABLED=true` and then discarded from the response. `stripThinkingBlocks()` from `@/lib/ai/sanitize` handles any `<think>` tags that appear inline in `content`.
+- **Reasoning tokens**: The default prose model is `Qwen4-35B-A3B` on llama.cpp. `VllmService` sends `chat_template_kwargs.enable_thinking=false` by default and returns only `content`; `reasoning_content` / `delta.reasoning` are captured into `lastInferenceMetadata` when `AI_CAPTURE_REASONING_ENABLED=true` and then discarded from the response. `stripThinkingBlocks()` from `@/lib/ai/sanitize` handles any `<think>` tags that appear inline in `content`.
 
 ## PR Expectations
 
