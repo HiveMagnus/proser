@@ -3,7 +3,7 @@ import { requiredStr, optionalStr, optionalInt, requiredInt } from './shared';
 
 const documentPreview = z.object({ discussionId: z.string().uuid(), operationId: z.string().uuid() }).strict();
 
-const MAX_CONTEXT_TOKENS = Number.parseInt(process.env.MAX_CONTEXT_TOKENS || '150000', 10);
+const MAX_CONTEXT_TOKENS = Number.parseInt(process.env.MAX_CONTEXT_TOKENS || '196608', 10);
 const MAX_CONTEXT_CHARS = Math.max(40000, MAX_CONTEXT_TOKENS * 4);
 const FEEDBACK_MAX_CHARS = Number.parseInt(process.env.FEEDBACK_MAX_CHARS || String(MAX_CONTEXT_CHARS), 10);
 
