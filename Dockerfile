@@ -1,4 +1,4 @@
-FROM node:24.22.3-slim@sha256:dc26ae92c9fb15cf6b1d63e20f0944b2efe0f115b20e00be48fb23fceb061c54 AS build
+FROM node:24.23.0-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f AS build
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl g++ make openssl python3 && rm -rf /var/lib/apt/lists/*
 RUN npm install --global corepack@0.36.0 && corepack enable
 WORKDIR /opt/proser
@@ -22,7 +22,7 @@ RUN cd author && corepack pnpm install --frozen-lockfile && corepack pnpm build 
     && find . -type d -name .turbo -prune -exec rm -r {} + \
     && node apps/web/scripts/container-runtime.mjs --prepare
 
-FROM node:24.22.3-slim@sha256:dc26ae92c9fb15cf6b1d63e20f0944b2efe0f115b20e00be48fb23fceb061c54 AS runtime
+FROM node:24.23.0-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f AS runtime
 # Nothing in the runtime image runs a package manager, so the base image's npm,
 # npx, Corepack and Yarn are removed with the vulnerability findings they bring.
 RUN rm -rf /usr/local/lib/node_modules /opt/yarn-v* \
