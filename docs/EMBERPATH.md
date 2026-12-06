@@ -1,6 +1,6 @@
 # Emberpath as the model gateway
 
-[Emberpath](https://github.com/ChefTaco/Emberpath) is the suite's
+[Emberpath](https://github.com/HiveMagnus/Emberpath) is the suite's
 OpenAI-compatible model gateway. Pointing Proser at Emberpath instead of at a
 model server gives Proser one client key with quotas and budgets, routing and
 failover across providers, and per-request traces, without changing Proser.

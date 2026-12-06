@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "sourceRepository": "https://github.com/ChefTaco/canvas-word",
+  "sourceRepository": "https://github.com/HiveMagnus/canvas-word",
   "packages": {
     "engine": {
       "name": "@hivemagnus/canvas-word-engine",

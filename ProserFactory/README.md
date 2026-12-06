@@ -502,7 +502,7 @@ generated Author document contract. The deployed transition and later Author
 releases are recorded in [the release record](../docs/CANVAS_RELEASE_RECORD.md).
 
 The maintained MIT Word exchange codec is the exact registry dependency
-`@hivemagnus/canvas-word-codec` from [canvas-word](https://github.com/ChefTaco/canvas-word). `npm run build`
+`@hivemagnus/canvas-word-codec` from [canvas-word](https://github.com/HiveMagnus/canvas-word). `npm run build`
 verifies the installed distribution before compiling Factory; `npm run codec:test` covers the generic
 headless exchange surface. Application adapters retain ownership, hierarchy,
 originals, revision-safe imports and immutable artifacts outside the fork.
