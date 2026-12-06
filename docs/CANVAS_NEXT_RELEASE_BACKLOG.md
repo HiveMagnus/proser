@@ -125,7 +125,7 @@ Checked upstream GitHub and npm on November 21, 2026.
   Publication of the merged behavior in that upstream package remains open.
 - Headless Word exchange [PR 46](https://github.com/Hufe921/canvas-editor-plugin/pull/46)
   closed without merging on November 18. Proser uses the shared
-  `@hivemagnus/canvas-word-engine` 1.2.3 (published from `ChefTaco/canvas-word`
+  `@hivemagnus/canvas-word-engine` 1.2.3 (published before the repository moved to [HiveMagnus/canvas-word](https://github.com/HiveMagnus/canvas-word) at
   commit `a333ec5d20b64ec13995eef7d9c5331244b7bbec`) and
   `@hivemagnus/canvas-word-codec` 1.3.0 (commit
   `90514fd7140a1fcbef2185825d65ecfce47f2b66`).

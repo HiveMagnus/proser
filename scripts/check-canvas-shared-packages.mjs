@@ -33,9 +33,12 @@ export async function installedCanvasPackages() {
     assert.equal(manifest.name, pin.name);
     assert.equal(manifest.version, pin.version);
     assert.equal(manifest.license, "MIT");
-    assert.equal(
-      manifest.repository.url,
-      "git+https://github.com/ChefTaco/canvas-word.git",
+    const sourceRepository = `git+${expected.sourceRepository}.git`;
+    // Already published tarballs retain their repository metadata.
+    const publishedRepository = "git+https://github.com/ChefTaco/canvas-word.git";
+    assert.ok(
+      [sourceRepository, publishedRepository].includes(manifest.repository.url),
+      `Unexpected source repository for ${pin.name}@${pin.version}`,
     );
     if (kind === "engine") {
       const build = JSON.parse(

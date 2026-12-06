@@ -147,7 +147,7 @@ must reject formatting/layout/object changes even when prose still matches.
 ## Maintained Word exchange codec
 
 Factory consumes the exact public `@hivemagnus/canvas-word-codec` dependency
-maintained in `ChefTaco/canvas-word`; its CommonJS entry preserves Factory
+maintained in `HiveMagnus/canvas-word`; its CommonJS entry preserves Factory
 module behavior. `vendor/canvas-docx-codec` retains regression fixtures, original
 upstream snapshots and historical source-lock notices, with no runtime fork or
 independent dependency installation. Factory owns validation of owned documents,
