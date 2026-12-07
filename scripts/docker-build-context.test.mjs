@@ -99,27 +99,24 @@ test("the context filter follows Docker's last-match rule", () => {
   );
 });
 
-test("the runtime stage removes the base image package managers", () => {
+test("the runtime stage copies Node without the builder's package managers", () => {
   const stages = readFileSync("Dockerfile", "utf8")
     .replace(/\\\n/g, " ")
     .split(/^FROM\s/m);
   const runtime = stages.find((stage) => /\sAS runtime\s/.test(stage));
   assert(runtime, "no runtime stage found");
-  const removal = runtime
+  const builderCopies = runtime
     .split("\n")
-    .find((line) => /^RUN\s+rm\s/.test(line))
-    ?.split(/\s+/);
-  assert(removal, "the runtime stage removes no files");
-  for (const path of [
-    "/usr/local/lib/node_modules",
-    "/opt/yarn-v*",
-    "/usr/local/bin/npm",
-    "/usr/local/bin/npx",
-    "/usr/local/bin/corepack",
-    "/usr/local/bin/yarn",
-    "/usr/local/bin/yarnpkg",
-  ])
-    assert(removal.includes(path), `${path} stays in the runtime image`);
+    .filter((line) => /^COPY --from=build\s/.test(line));
+  assert.deepEqual(
+    builderCopies.filter(
+      (line) => !line.startsWith("COPY --from=build /opt/proser/"),
+    ),
+    [
+      "COPY --from=build /usr/local/bin/node /usr/local/bin/node",
+      "COPY --from=build /usr/local/LICENSE /usr/share/licenses/node/LICENSE",
+    ],
+  );
   const commands = runtime
     .split("\n")
     .filter((line) => /^(RUN|CMD|ENTRYPOINT)\s/.test(line))
@@ -127,6 +124,6 @@ test("the runtime stage removes the base image package managers", () => {
   assert.doesNotMatch(
     commands,
     /(^|[\s;&|"\[])(npm|npx|corepack|yarn|pnpm)[\s"\]]/,
-    "the runtime stage runs a removed package manager",
+    "the runtime stage runs a Node package manager",
   );
 });

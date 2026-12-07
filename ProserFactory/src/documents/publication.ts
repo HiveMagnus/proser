@@ -3,7 +3,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { readFile, realpath, access, stat } from 'node:fs/promises';
 import path from 'node:path';
 import type { Prisma } from '@prisma/client';
-import { chromium } from 'playwright';
+import { chromiumExecutablePath } from '@/lib/chromium';
 import { databaseService } from '@/lib/database';
 import {assertPublicationReleaseAdmission,bindReleaseAdmission,runAdmittedBackground} from '@/operations/releaseAdmission';
 import { inspectImageMetadata } from '@/lib/imageMetadata';
@@ -86,8 +86,10 @@ export async function publicationCapabilities(
 ): Promise<DocumentPublicationCapabilities> {
   await owned(userId, bookId);
   let pdf = false;
+  let rendererVersion = 'unavailable';
   try {
-    await access(chromium.executablePath());
+    rendererVersion = chromiumExecutablePath();
+    await access(rendererVersion);
     await verifyPublicationFonts();
     pdf = true;
   } catch {
@@ -118,7 +120,7 @@ export async function publicationCapabilities(
     })),
     nativeCommentRanges:{maximum:32767,contiguousOnly:true,headerFooterSupported:false,scope:'body-and-table-cell-paragraphs'},
     codecVersion: CODEC_VERSION,
-    rendererVersion: chromium.executablePath(),
+    rendererVersion,
     wordAcceptance: 'unverified',
   };
 }

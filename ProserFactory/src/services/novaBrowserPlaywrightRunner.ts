@@ -4,12 +4,12 @@ import { mkdir, open } from 'node:fs/promises';
 import type { FileHandle } from 'node:fs/promises';
 import { isAbsolute, join } from 'node:path';
 import {
-  chromium,
   type Browser,
   type BrowserContext,
   type BrowserContextOptions,
   type Page,
 } from 'playwright';
+import { launchChromium } from '@/lib/chromium';
 import { ValidationError } from '@/lib/errors';
 import {
   BrowserRunJournalService,
@@ -336,7 +336,7 @@ export class NovaBrowserPlaywrightRunner {
   constructor(
     private readonly journal: BrowserRunJournalService = new BrowserRunJournalService(),
     private readonly target: BrowserRunTarget = browserRunTargetFromEnvironment(),
-    private readonly launchBrowser: () => Promise<Browser> = () => chromium.launch({ headless: true }),
+    private readonly launchBrowser: () => Promise<Browser> = () => launchChromium(),
     private readonly runnerBuildFile: string = __filename,
     private readonly clock: () => Date = () => new Date(),
   ) {}

@@ -132,14 +132,19 @@ jobs:
             --label org.opencontainers.image.licenses=Apache-2.0 \
             --tag "$IMAGE:$VERSION" .
           test "$(docker image inspect "$IMAGE:$VERSION" --format '{{.Os}}/{{.Architecture}}')" = "$PLATFORM"
-      - name: Check image layers and scan application files for secrets
+      - name: Check image layers for secrets and runtime vulnerabilities
         run: |
           docker run --rm --network none --entrypoint sh "$IMAGE:$VERSION" \
             -c 'test -s /opt/proser/LICENSE && test -s /opt/proser/NOTICE'
-          # The runtime image ships no package manager.
+          # Wolfi's APK database remains available for runtime scans.
           docker run --rm --network none --entrypoint sh "$IMAGE:$VERSION" \
-            -c 'for tool in npm npx corepack yarn yarnpkg; do if command -v "$tool"; then exit 1; fi; done; test ! -e /usr/local/lib/node_modules'
-          bash scripts/check-release-image.sh "$IMAGE:$VERSION"
+            -c 'for tool in npm npx corepack yarn yarnpkg pnpm; do if command -v "$tool"; then exit 1; fi; done; test ! -e /usr/local/lib/node_modules'
+          bash scripts/check-release-image.sh "$IMAGE:$VERSION" "$RUNNER_TEMP/proser-runtime-vulnerabilities.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: proser-runtime-vulnerabilities-${{ matrix.arch }}
+          path: ${{ runner.temp }}/proser-runtime-vulnerabilities.json
+          if-no-files-found: error
       - name: Start and verify the prebuilt image with fresh volumes
         run: bash scripts/smoke-compose-image.sh "$IMAGE:$VERSION" "$REVISION"
       - name: Rehearse backup and restore with the image

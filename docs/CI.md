@@ -99,14 +99,23 @@ files to the release version; the workflow refuses a tag the packages do not
 name. The image records the tag version in `/opt/proser/factory/VERSION`, and
 Factory reports it from `/health` (with the metrics token), `GET /api` and the Settings page.
 
-It builds the image natively for `linux/amd64` on `ubuntu-24.04` and for
-`linux/arm64` on `ubuntu-24.04-arm`. Each architecture checks image layers,
-checks that the runtime image ships no package manager (the base image's npm,
-npx, Corepack and Yarn are removed because nothing runs them), and scans
-first-party application files for secrets, then starts a fresh Compose
-stack. The smoke test covers local sign-in, saving and reopening a structured
-draft, direct authenticated Factory API access, the reported version and a
-healthy worker. The workflow then rehearses `scripts/backup-compose.sh` and
+The runtime uses Chainguard Wolfi and copies the same official Node binary
+used to build the applications and native addons. The runtime has no Node
+package manager. Playwright launches the checksum-pinned stable Chrome for
+Testing headless shell in Compose. Native installations continue to use
+Playwright's managed browser. When updating Chrome, check the pinned version
+against the [Chrome Stable security announcements](https://chromereleases.googleblog.com/search/label/Stable%20updates)
+and update both architecture checksums. APK inventory scans do not cover the
+separately downloaded browser.
+
+The workflow builds natively for `linux/amd64` on `ubuntu-24.04` and for
+`linux/arm64` on `ubuntu-24.04-arm`. Each architecture checks image layers
+for accidental private files and first-party application secrets. It saves
+a Trivy report of high and critical package findings as a workflow artifact,
+then starts a fresh Compose stack. The smoke test covers local sign-in,
+saving and reopening a structured draft, direct authenticated Factory API
+access, the reported version and a PDF exported by the worker. The workflow
+then rehearses `scripts/backup-compose.sh` and
 `scripts/restore-compose.sh` on a disposable project, and runs
 `scripts/smoke-compose-upgrade.sh`: it starts the previous release image with
 that release's Compose files (the newest earlier release tag whose image was

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { createHmac, randomUUID } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
+import { setTimeout as delay } from "node:timers/promises";
 import { parseEnv } from "node:util";
 
 // node scripts/smoke-compose-image.mjs <env> [--record <state> | --verify <state>]
@@ -163,6 +164,56 @@ async function verify({ path, documentPath, title, text }) {
   );
 }
 
+async function verifyPdf(path) {
+  const cookie = await signIn();
+  const capabilities = await api(
+    author,
+    `${path}/document-publication-capabilities`,
+    { cookie },
+  );
+  assert.equal(
+    capabilities.formats.find(({ format }) => format === "pdf")?.available,
+    true,
+    "Factory must expose PDF publication with the installed renderer and fonts",
+  );
+  const head = await api(author, `${path}/document-manifest`, { cookie });
+  let job = await api(
+    author,
+    `${path}/document-publication-jobs`,
+    { cookie },
+    {
+      operationId: randomUUID(),
+      expectedRevisionId: head.revisionId,
+      options: { format: "pdf", mode: "final", preset: "saved" },
+    },
+    202,
+  );
+  const jobPath = `${path}/document-publication-jobs/${job.id}`;
+  const deadline = Date.now() + 90_000;
+  while (["pending", "running"].includes(job.status) && Date.now() < deadline) {
+    await delay(500);
+    job = await api(author, jobPath, { cookie });
+  }
+  assert.equal(
+    job.status,
+    "completed",
+    "The worker must render the smoke-test PDF",
+  );
+  assert(
+    job.downloadPath?.startsWith(`${path}/document-publication-artifacts/`),
+  );
+  const download = await request(author, job.downloadPath, {
+    headers: { cookie },
+  });
+  assert.equal(download.status, 200);
+  assert.equal(download.headers.get("content-type"), "application/pdf");
+  const bytes = Buffer.from(await download.arrayBuffer());
+  assert.equal(bytes.subarray(0, 5).toString("ascii"), "%PDF-");
+  console.log(
+    "The worker rendered a PDF with the installed Chromium and licensed fonts.",
+  );
+}
+
 if (mode === "--verify") {
   await verify(JSON.parse(readFileSync(statePath, "utf8")));
   console.log("The synthetic book saved before the upgrade reopened intact.");
@@ -171,6 +222,7 @@ if (mode === "--verify") {
   await verify(saved);
   if (mode === "--record")
     writeFileSync(statePath, JSON.stringify(saved), { mode: 0o600 });
+  else await verifyPdf(saved.path);
   console.log(
     "Author sign-in, synthetic manuscript save and reopen, and protected Factory access passed.",
   );

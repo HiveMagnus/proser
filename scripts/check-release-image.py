@@ -11,7 +11,7 @@ PACKAGE_ROOT = PurePosixPath("opt/proser")
 COMPONENTS = {"factory": "ProserFactory", "author": "ProserAuthor"}
 PRIVATE_PARTS = {".auth", ".git", "certs", "exports", "imports"}
 PRIVATE_EXTENSIONS = {".db", ".docx", ".dump", ".epub", ".har", ".key", ".p12", ".pem", ".pgcustom", ".sqlite", ".sqlite3"}
-REQUIRED_ENV = {"NODE_ENV", "NEXT_TELEMETRY_DISABLED", "PLAYWRIGHT_BROWSERS_PATH", "PROSER_AUTHOR_CONTAINER", "PUBLICATION_FONT_MANIFEST"}
+REQUIRED_ENV = {"NODE_ENV", "NEXT_TELEMETRY_DISABLED", "PROSER_CHROMIUM_EXECUTABLE_PATH", "PROSER_AUTHOR_CONTAINER", "PUBLICATION_FONT_MANIFEST"}
 
 
 def inspect_layer(image, layer_name, destination):
@@ -51,7 +51,7 @@ def main():
     with tarfile.open(saved_image) as image:
         [manifest] = json.load(image.extractfile("manifest.json"))
         config = json.load(image.extractfile(manifest["Config"]))["config"]
-        allowed = {"PATH", "NODE_VERSION", "YARN_VERSION"} | REQUIRED_ENV
+        allowed = {"PATH", "SSL_CERT_FILE"} | REQUIRED_ENV
         names = {entry.split("=", 1)[0] for entry in config["Env"]}
         if not REQUIRED_ENV <= names <= allowed:
             raise ValueError("Unexpected application image environment metadata")
