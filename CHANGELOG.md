@@ -8,6 +8,14 @@ are in the [Compose guide](docs/COMPOSE.md#upgrades-and-recovery).
 
 Nothing yet.
 
+## v1.4.2 (2026-12-07)
+
+- Moves the Compose application image to Chainguard Wolfi and replaces the
+  Debian packages associated with the previous image's four critical findings.
+- Uses the checksum-pinned Chrome for Testing headless shell for PDF exports
+  and other browser operations in Compose. Release CI verifies PDF exports and
+  records a package vulnerability report for each image architecture.
+
 ## v1.4.1 (2026-12-06)
 
 - Updates Author to Canvas Word engine 2.1.0, including security fixes for pasted
