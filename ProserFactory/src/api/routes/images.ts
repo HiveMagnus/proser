@@ -177,7 +177,7 @@ router.get('/:id/content', async (req, res) => {
   }
   res.setHeader('Cache-Control', 'private, max-age=3600');
   res.setHeader('Content-Disposition', `inline; filename="${path.basename(asset.name)}"`);
-  return res.sendFile(filePath);
+  return res.sendFile(path.basename(filePath), { root: imageRoot });
 });
 
 router.delete('/:id', async (req, res) => {

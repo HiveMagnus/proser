@@ -8,6 +8,14 @@ are in the [Compose guide](docs/COMPOSE.md#upgrades-and-recovery).
 
 Nothing yet.
 
+## v1.4.1 (2026-12-06)
+
+- Updates Author to Canvas Word engine 2.1.0, including security fixes for pasted
+  markup, exported links and iframe sandboxing.
+- Updates the Compose image to Node 24.23.0.
+- Serves authenticated image files when the installation path contains a hidden directory.
+- Aligns the default inference profile with Qwen4.
+
 ## v1.4.0 (2026-12-03)
 
 ### Security
