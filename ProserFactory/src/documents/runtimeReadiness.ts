@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { readFile, writeFile, unlink, stat } from 'node:fs/promises';
 import path from 'node:path';
-import { chromium } from 'playwright';
+import { launchChromium } from '@/lib/chromium';
 import { databaseService } from '@/lib/database';
 import { documentAuthorityEnabled } from './capabilities';
 import { searchIndexReadiness } from './searchIndex';
@@ -63,7 +63,7 @@ export async function documentRuntimeReadiness(): Promise<DocumentRuntimeReadine
         finally { await unlink(filename).catch(() => undefined); }
       })(),
       (async () => { await verifyPublicationFonts(); value.publicationFonts = 'ready'; })(),
-      (async () => { const browser = await chromium.launch({ headless: true, timeout: 5000 }); try { if (!browser.version()) throw new Error('Renderer version unavailable.'); value.publicationRenderer = 'ready'; } finally { await browser.close(); } })(),
+      (async () => { const browser = await launchChromium({ timeout: 5000 }); try { if (!browser.version()) throw new Error('Renderer version unavailable.'); value.publicationRenderer = 'ready'; } finally { await browser.close(); } })(),
     ]);
     cached = { until: Date.now() + 30000, signature, value }; return value;
   })();

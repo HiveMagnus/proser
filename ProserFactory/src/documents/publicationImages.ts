@@ -1,4 +1,4 @@
-import {chromium} from 'playwright';
+import {launchChromium} from '@/lib/chromium';
 import {inspectImageMetadata} from '@/lib/imageMetadata';
 import {paragraphsOf} from './model';
 import {DocumentError} from './errors';
@@ -9,7 +9,7 @@ export async function prepareDocxImages(input:PublicationInput):Promise<{input:P
  const webp=[...input.assets].filter(([,asset])=>asset.mediaType==='image/webp');
  if(!webp.length)return{input,derivations:[],rendererVersion:null};
  const projected={...input,sections:structuredClone(input.sections),assets:new Map(input.assets)};
- const derivations:PublicationImageDerivation[]=[];const browser=await chromium.launch({headless:true});
+ const derivations:PublicationImageDerivation[]=[];const browser=await launchChromium();
  try {
   const version=browser.version();let totalBytes=[...input.assets.values()].reduce((total,asset)=>total+asset.bytes.length,0);
   for(const [assetId,asset]of webp){

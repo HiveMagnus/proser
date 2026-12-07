@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import {installedFontFaces,auditRenderedFonts,type PublicationFontUsage} from './publicationFonts';
 import { verifyPublicationFonts } from './runtimeReadiness';
-import { chromium } from 'playwright';
+import { launchChromium } from '@/lib/chromium';
 import { createZipBuffer, type ZipEntry } from '@/lib/zipArchive';
 import {
   type ProserDocument,
@@ -249,7 +249,7 @@ export async function publicationPdf(
       ),
     )
   ).join('');
-  const browser = await chromium.launch({ headless: true });
+  const browser = await launchChromium();
   try {
     const stories: PrintStories = new Map();
     for (const [index, section] of rendered.sections.entries()) if (index === 0 || section.startsChapter !== false) {

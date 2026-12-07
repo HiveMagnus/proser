@@ -6,7 +6,7 @@ WORKDIR /opt/proser
 COPY ProserFactory/package*.json ProserFactory/prisma.config.ts ./factory/
 COPY ProserFactory/prisma ./factory/prisma
 COPY ProserFactory/vendor/deepmerge ./factory/vendor/deepmerge
-RUN cd factory && npm ci && npm run db:generate
+RUN cd factory && PUPPETEER_SKIP_DOWNLOAD=1 npm ci && npm run db:generate
 COPY ProserFactory/src ./factory/src
 COPY ProserFactory/tsconfig*.json ./factory/
 COPY ProserFactory/scripts/build.mjs ProserFactory/scripts/check-word-codec.cjs ./factory/scripts/
@@ -22,31 +22,56 @@ RUN cd author && corepack pnpm install --frozen-lockfile && corepack pnpm build 
     && find . -type d -name .turbo -prune -exec rm -r {} + \
     && node apps/web/scripts/container-runtime.mjs --prepare
 
-FROM node:24.23.0-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f AS runtime
-# Nothing in the runtime image runs a package manager, so the base image's npm,
-# npx, Corepack and Yarn are removed with the vulnerability findings they bring.
-RUN rm -rf /usr/local/lib/node_modules /opt/yarn-v* \
-    && rm -f /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack \
-        /usr/local/bin/yarn /usr/local/bin/yarnpkg
+FROM cgr.dev/chainguard/wolfi-base@sha256:cc7d4006ee760d035bbfb8475cabbed324d2ee400bfce8972742a318608d31fd AS wolfi
+
+FROM wolfi AS browser
+# Chrome for Testing publishes the stable headless shell for both architectures.
+RUN apk add --no-cache ca-certificates curl unzip \
+    && version=158.0.8127.107 \
+    && case "$(apk --print-arch)" in \
+        x86_64) platform=linux64; digest=a471489f6d63a8bf235009d2a74f4465e9adff3c79eb8620602775a284b999af ;; \
+        aarch64) platform=linux-arm64; digest=efa5fb5763113b9ef27ca815ec53550e20626c033681a59a7f00bbbde7a59bcd ;; \
+        *) exit 1 ;; \
+    esac \
+    && archive="chrome-headless-shell-$platform" \
+    && curl --fail --silent --show-error --location --retry 3 \
+        "https://storage.googleapis.com/chrome-for-testing-public/$version/$platform/$archive.zip" -o /tmp/chrome.zip \
+    && printf '%s  /tmp/chrome.zip\n' "$digest" | sha256sum -c - \
+    && unzip -q /tmp/chrome.zip -d /tmp \
+    && mv "/tmp/$archive" /chrome
+
+FROM wolfi AS runtime
+# Retain Wolfi's signed package inventory for vulnerability scans. The official
+# Node binary keeps the build and runtime on the same Node and native-addon ABI.
+# Use the maintained libxml2 package for the browser's transitive dependency.
+RUN apk upgrade --no-cache \
+    && apk add --no-cache ca-certificates curl \
+        openssl libssl3 libcrypto3 'openssl-4.0-libssl>=4.0.4-r0' 'openssl-4.0-libcrypto>=4.0.4-r0' \
+        libstdc++ libatomic gnutar gzip bzip2 'libxml2-16>=2.15.4-r6' \
+        fontconfig font-opensans so:libglib-2.0.so.0 so:libnspr4.so so:libnss3.so \
+        so:libatk-1.0.so.0 so:libatk-bridge-2.0.so.0 so:libdbus-1.so.3 so:libexpat.so.1 \
+        so:libX11.so.6 so:libXcomposite.so.1 so:libXdamage.so.1 so:libXext.so.6 \
+        so:libXfixes.so.3 so:libXrandr.so.2 so:libxcb.so.1 so:libxkbcommon.so.0 \
+        so:libgbm.so.1 so:libudev.so.1 so:libasound.so.2 so:libatspi.so.0 \
+    && addgroup -g 1000 node \
+    && adduser -D -u 1000 -G node node
+COPY --from=build /usr/local/bin/node /usr/local/bin/node
+COPY --from=build /usr/local/LICENSE /usr/share/licenses/node/LICENSE
+COPY --from=browser /chrome /opt/proser/chrome
+RUN test "$(node --version)" = v24.23.0
 WORKDIR /opt/proser
 COPY LICENSE NOTICE ./
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
     PROSER_AUTHOR_CONTAINER=true \
-    PLAYWRIGHT_BROWSERS_PATH=/opt/proser/browsers \
+    PROSER_CHROMIUM_EXECUTABLE_PATH=/opt/proser/chrome/chrome-headless-shell \
     PUBLICATION_FONT_MANIFEST=/opt/proser/fonts/manifest.json
 COPY --from=build /opt/proser/factory /opt/proser/factory
 COPY ProserFactory/scripts/install-publication-fonts.mjs ./factory/scripts/
 COPY ProserFactory/deploy/document-authority/enforcement.sql ./factory/deploy/document-authority/
 COPY scripts/initialize-compose-database.mjs scripts/init-compose-env.mjs scripts/hash-local-password.mjs ./factory/scripts/
-# Debian security updates published after the base image was built (for
-# example linux-pam 1.5.2-6+deb12u3) are applied to the runtime image.
-RUN apt-get update && apt-get upgrade -y --no-install-recommends \
-    && apt-get install -y --no-install-recommends ca-certificates curl openssl lbzip2 xz-utils \
-    && cd factory && node node_modules/playwright/cli.js install --with-deps chromium \
-    && node scripts/install-publication-fonts.mjs /opt/proser/fonts \
-    && install -d -o node -g node -m 0700 data public/images \
-    && rm -rf /var/lib/apt/lists/*
+RUN node factory/scripts/install-publication-fonts.mjs /opt/proser/fonts \
+    && install -d -o node -g node -m 0700 factory/data factory/public/images
 COPY --from=build /opt/proser/author /opt/proser/author
 RUN install -d -o node -g node -m 0700 /opt/proser/author/apps/web/.next/cache
 RUN cd /opt/proser/author/apps/web/.next \
@@ -62,6 +87,8 @@ RUN test "${#PROSER_REVISION}" -eq 40 && printf '%s\n' "$PROSER_REVISION" | grep
         printf '%s\n' "$PROSER_VERSION" | grep -Eq '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$' \
         && printf '%s\n' "$PROSER_VERSION" > /opt/proser/factory/VERSION; \
     fi
-USER node
+USER 1000:1000
+RUN "$PROSER_CHROMIUM_EXECUTABLE_PATH" --version
+ENTRYPOINT []
 WORKDIR /opt/proser/factory
 CMD ["node", "dist/index.js"]
