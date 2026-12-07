@@ -16,10 +16,10 @@
   "components": [
     {
       "type": "library",
-      "bom-ref": "pkg:npm/@hivemagnus/canvas-word-engine@1.2.3",
+      "bom-ref": "pkg:npm/@hivemagnus/canvas-word-engine@2.1.0",
       "name": "@hivemagnus/canvas-word-engine",
-      "version": "1.2.3",
-      "purl": "pkg:npm/%40hivemagnus/canvas-word-engine@1.2.3",
+      "version": "2.1.0",
+      "purl": "pkg:npm/%40hivemagnus/canvas-word-engine@2.1.0",
       "licenses": [
         {
           "license": {
@@ -321,7 +321,7 @@
       "dependsOn": []
     },
     {
-      "ref": "pkg:npm/@hivemagnus/canvas-word-engine@1.2.3",
+      "ref": "pkg:npm/@hivemagnus/canvas-word-engine@2.1.0",
       "dependsOn": [
         "pkg:npm/rolldown@1.2.16",
         "pkg:npm/vite-plugin-css-injected-by-js@5.0.3"
@@ -379,7 +379,7 @@
   "properties": [
     {
       "name": "proser:release-evidence-sha256",
-      "value": "839cd714fd4731091aa7c0c35b4efc9a2781229c12b35e3259b73e040e37f52c"
+      "value": "d6a2ca448b03a7532cdf50d2e8d6661b9c2d3cbd0da52d25b2232596290891bf"
     },
     {
       "name": "proser:engine-build-helpers",

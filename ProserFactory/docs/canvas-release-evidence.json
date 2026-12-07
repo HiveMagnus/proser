@@ -4,22 +4,34 @@
   "distributions": [
     {
       "name": "@hivemagnus/canvas-word-engine",
-      "version": "1.2.3",
-      "filename": "hivemagnus-canvas-word-engine-1.2.3.tgz",
-      "integrity": "sha512-ACWZGfjSZe2EkWVg7PYI6zvMhIhQTTNybECfpgQ+f3uOFG4BID0fMnJGlzF1jnw2rWRk/9OH6MvJoeN8n0st6A==",
-      "sha256": "dcf85d7991cd476c2f63a054eaeebdf823c6d313c81c8a06c5b80a173a274ba4",
+      "version": "2.1.0",
+      "filename": "hivemagnus-canvas-word-engine-2.1.0.tgz",
+      "integrity": "sha512-TykJ3i8ELni//9uJ7SF4mNQsl2rxzc4Sbe5gXPAXrxgE3IGBnZVsbhGnq9GJV93hAFh8ZiI6tJ4/7YBh2QKIqA==",
+      "sha256": "fa68d244976fe039a445428af5999e7466f508ba1078345e8d4868170ed63d3f",
       "files": [
         {
           "path": "dist/build-manifest.json",
-          "size": 12835
+          "size": 25748
         },
         {
           "path": "dist/canvas-word-engine.js",
-          "size": 932279
+          "size": 938131
+        },
+        {
+          "path": "dist/canvas-word-engine.min.js",
+          "size": 772289
+        },
+        {
+          "path": "dist/canvas-word-engine.min.js.map",
+          "size": 2528781
+        },
+        {
+          "path": "dist/testing.js",
+          "size": 256
         },
         {
           "path": "dist/types/editor/core/accessibility/Accessibility.d.ts",
-          "size": 368
+          "size": 556
         },
         {
           "path": "dist/types/editor/core/actuator/Actuator.d.ts",
@@ -227,7 +239,7 @@
         },
         {
           "path": "dist/types/editor/core/draw/particle/block/modules/IFrameBlock.d.ts",
-          "size": 456
+          "size": 641
         },
         {
           "path": "dist/types/editor/core/draw/particle/block/modules/VideoBlock.d.ts",
@@ -627,15 +639,15 @@
         },
         {
           "path": "dist/types/editor/core/worker/works/group.d.ts",
-          "size": 0
+          "size": 11
         },
         {
           "path": "dist/types/editor/core/worker/works/value.d.ts",
-          "size": 0
+          "size": 11
         },
         {
           "path": "dist/types/editor/core/worker/works/wordCount.d.ts",
-          "size": 0
+          "size": 11
         },
         {
           "path": "dist/types/editor/core/zone/Zone.d.ts",
@@ -895,7 +907,7 @@
         },
         {
           "path": "dist/types/editor/interface/Accessibility.d.ts",
-          "size": 66
+          "size": 320
         },
         {
           "path": "dist/types/editor/interface/Area.d.ts",
@@ -911,7 +923,7 @@
         },
         {
           "path": "dist/types/editor/interface/Block.d.ts",
-          "size": 475
+          "size": 665
         },
         {
           "path": "dist/types/editor/interface/Catalog.d.ts",
@@ -955,7 +967,7 @@
         },
         {
           "path": "dist/types/editor/interface/Editor.d.ts",
-          "size": 6244
+          "size": 7746
         },
         {
           "path": "dist/types/editor/interface/Element.d.ts",
@@ -995,7 +1007,7 @@
         },
         {
           "path": "dist/types/editor/interface/i18n/Accessibility.d.ts",
-          "size": 81
+          "size": 103
         },
         {
           "path": "dist/types/editor/interface/i18n/I18n.d.ts",
@@ -1174,6 +1186,10 @@
           "size": 397
         },
         {
+          "path": "dist/types/editor/utils/iframeSandbox.d.ts",
+          "size": 1990
+        },
+        {
           "path": "dist/types/editor/utils/imageSource.d.ts",
           "size": 232
         },
@@ -1219,7 +1235,7 @@
         },
         {
           "path": "dist/types/index.d.ts",
-          "size": 110
+          "size": 80
         },
         {
           "path": "dist/types/testing.d.ts",
@@ -1247,15 +1263,15 @@
         },
         {
           "path": "package.json",
-          "size": 1762
+          "size": 1902
         },
         {
           "path": "README.md",
-          "size": 3997
+          "size": 7081
         },
         {
           "path": "UPSTREAM.md",
-          "size": 19671
+          "size": 23711
         }
       ]
     },
@@ -1808,10 +1824,11 @@
   "coreBundledModules": [
     {
       "filename": "canvas-word-engine.js",
-      "sha256": "733b3d332a52708ba149e6429b89c003fa091aea0657969e61461ba2d737c9dc",
+      "sha256": "c8ac350a10247dc7ea0d99ae868de5596af8e32404a9f049a99478c64fc2698e",
       "modules": [
         "\u0000rolldown/runtime.js",
         "package.json",
+        "src/bundle.ts",
         "src/editor/assets/css/index.css",
         "src/editor/core/accessibility/Accessibility.ts",
         "src/editor/core/actuator/Actuator.ts",
@@ -2037,6 +2054,256 @@
         "src/editor/utils/formattingSelection.ts",
         "src/editor/utils/hotkey.ts",
         "src/editor/utils/hyperlink.ts",
+        "src/editor/utils/iframeSandbox.ts",
+        "src/editor/utils/imageSource.ts",
+        "src/editor/utils/index.ts",
+        "src/editor/utils/lineHeight.ts",
+        "src/editor/utils/locatedRange.ts",
+        "src/editor/utils/option.ts",
+        "src/editor/utils/paragraph.ts",
+        "src/editor/utils/paragraphLayout.ts",
+        "src/editor/utils/print.ts",
+        "src/editor/utils/searchTextBoundaries.ts",
+        "src/editor/utils/table.ts",
+        "src/editor/utils/ua.ts",
+        "src/index.ts",
+        "src/testing.ts"
+      ],
+      "imports": []
+    },
+    {
+      "filename": "canvas-word-engine.min.js",
+      "sha256": "9c23e4b194dc7fcadaae6cc73f5eb8298bf186354ce184d83a0c69c2f8af2ed6",
+      "modules": [
+        "\u0000rolldown/runtime.js",
+        "package.json",
+        "src/bundle.ts",
+        "src/editor/assets/css/index.css",
+        "src/editor/core/accessibility/Accessibility.ts",
+        "src/editor/core/actuator/Actuator.ts",
+        "src/editor/core/actuator/handlers/positionContextChange.ts",
+        "src/editor/core/cascade/CascadeManager.ts",
+        "src/editor/core/cascade/expression/evaluator.ts",
+        "src/editor/core/cascade/expression/parser.ts",
+        "src/editor/core/cascade/expression/tokenizer.ts",
+        "src/editor/core/command/Command.ts",
+        "src/editor/core/command/CommandAdapt.ts",
+        "src/editor/core/contextmenu/ContextMenu.ts",
+        "src/editor/core/contextmenu/menus/controlMenus.ts",
+        "src/editor/core/contextmenu/menus/globalMenus.ts",
+        "src/editor/core/contextmenu/menus/hyperlinkMenus.ts",
+        "src/editor/core/contextmenu/menus/imageMenus.ts",
+        "src/editor/core/contextmenu/menus/tableMenus.ts",
+        "src/editor/core/cursor/Cursor.ts",
+        "src/editor/core/cursor/CursorAgent.ts",
+        "src/editor/core/draw/Draw.ts",
+        "src/editor/core/draw/IncrementalRowComputer.ts",
+        "src/editor/core/draw/ParagraphPaging.ts",
+        "src/editor/core/draw/ParagraphPresentation.ts",
+        "src/editor/core/draw/column/ColumnManager.ts",
+        "src/editor/core/draw/control/Control.ts",
+        "src/editor/core/draw/control/checkbox/CheckboxControl.ts",
+        "src/editor/core/draw/control/date/DateControl.ts",
+        "src/editor/core/draw/control/interactive/ControlSearch.ts",
+        "src/editor/core/draw/control/number/Calculator.ts",
+        "src/editor/core/draw/control/number/NumberControl.ts",
+        "src/editor/core/draw/control/radio/RadioControl.ts",
+        "src/editor/core/draw/control/richtext/Border.ts",
+        "src/editor/core/draw/control/select/SelectControl.ts",
+        "src/editor/core/draw/control/text/TextControl.ts",
+        "src/editor/core/draw/frame/Background.ts",
+        "src/editor/core/draw/frame/Badge.ts",
+        "src/editor/core/draw/frame/Footer.ts",
+        "src/editor/core/draw/frame/Header.ts",
+        "src/editor/core/draw/frame/LineNumber.ts",
+        "src/editor/core/draw/frame/Margin.ts",
+        "src/editor/core/draw/frame/PageBorder.ts",
+        "src/editor/core/draw/frame/PageNumber.ts",
+        "src/editor/core/draw/frame/Placeholder.ts",
+        "src/editor/core/draw/frame/SectionStories.ts",
+        "src/editor/core/draw/frame/Watermark.ts",
+        "src/editor/core/draw/graffiti/Graffiti.ts",
+        "src/editor/core/draw/interactive/Area.ts",
+        "src/editor/core/draw/interactive/AreaTool.ts",
+        "src/editor/core/draw/interactive/Group.ts",
+        "src/editor/core/draw/interactive/Magnifier.ts",
+        "src/editor/core/draw/interactive/Search.ts",
+        "src/editor/core/draw/interactive/Spellcheck.ts",
+        "src/editor/core/draw/particle/CheckboxParticle.ts",
+        "src/editor/core/draw/particle/HintParticle.ts",
+        "src/editor/core/draw/particle/HyperlinkParticle.ts",
+        "src/editor/core/draw/particle/ImageParticle.ts",
+        "src/editor/core/draw/particle/LabelParticle.ts",
+        "src/editor/core/draw/particle/LineBreakParticle.ts",
+        "src/editor/core/draw/particle/ListParticle.ts",
+        "src/editor/core/draw/particle/PageBreakParticle.ts",
+        "src/editor/core/draw/particle/RadioParticle.ts",
+        "src/editor/core/draw/particle/SeparatorParticle.ts",
+        "src/editor/core/draw/particle/SubscriptParticle.ts",
+        "src/editor/core/draw/particle/SuperscriptParticle.ts",
+        "src/editor/core/draw/particle/TextParticle.ts",
+        "src/editor/core/draw/particle/TraceParticle.ts",
+        "src/editor/core/draw/particle/WhiteSpaceParticle.ts",
+        "src/editor/core/draw/particle/block/BlockParticle.ts",
+        "src/editor/core/draw/particle/block/modules/BaseBlock.ts",
+        "src/editor/core/draw/particle/block/modules/IFrameBlock.ts",
+        "src/editor/core/draw/particle/block/modules/VideoBlock.ts",
+        "src/editor/core/draw/particle/date/DateParticle.ts",
+        "src/editor/core/draw/particle/date/DatePicker.ts",
+        "src/editor/core/draw/particle/latex/LaTexParticle.ts",
+        "src/editor/core/draw/particle/latex/utils/LaTexUtils.ts",
+        "src/editor/core/draw/particle/latex/utils/hershey.ts",
+        "src/editor/core/draw/particle/latex/utils/symbols.ts",
+        "src/editor/core/draw/particle/previewer/Previewer.ts",
+        "src/editor/core/draw/particle/table/TableOperate.ts",
+        "src/editor/core/draw/particle/table/TablePaging.ts",
+        "src/editor/core/draw/particle/table/TableParticle.ts",
+        "src/editor/core/draw/particle/table/TableTool.ts",
+        "src/editor/core/draw/richtext/AbstractRichText.ts",
+        "src/editor/core/draw/richtext/Highlight.ts",
+        "src/editor/core/draw/richtext/Strikeout.ts",
+        "src/editor/core/draw/richtext/Underline.ts",
+        "src/editor/core/draw/ruler/Ruler.ts",
+        "src/editor/core/event/CanvasEvent.ts",
+        "src/editor/core/event/GlobalEvent.ts",
+        "src/editor/core/event/eventbus/EventBus.ts",
+        "src/editor/core/event/handlers/click.ts",
+        "src/editor/core/event/handlers/composition.ts",
+        "src/editor/core/event/handlers/copy.ts",
+        "src/editor/core/event/handlers/cut.ts",
+        "src/editor/core/event/handlers/drag.ts",
+        "src/editor/core/event/handlers/drop.ts",
+        "src/editor/core/event/handlers/input.ts",
+        "src/editor/core/event/handlers/keydown/backspace.ts",
+        "src/editor/core/event/handlers/keydown/delete.ts",
+        "src/editor/core/event/handlers/keydown/end.ts",
+        "src/editor/core/event/handlers/keydown/enter.ts",
+        "src/editor/core/event/handlers/keydown/home.ts",
+        "src/editor/core/event/handlers/keydown/index.ts",
+        "src/editor/core/event/handlers/keydown/left.ts",
+        "src/editor/core/event/handlers/keydown/right.ts",
+        "src/editor/core/event/handlers/keydown/tab.ts",
+        "src/editor/core/event/handlers/keydown/updown.ts",
+        "src/editor/core/event/handlers/mousedown.ts",
+        "src/editor/core/event/handlers/mouseleave.ts",
+        "src/editor/core/event/handlers/mousemove.ts",
+        "src/editor/core/event/handlers/mouseup.ts",
+        "src/editor/core/event/handlers/paste.ts",
+        "src/editor/core/event/pagePointer.ts",
+        "src/editor/core/history/HistoryManager.ts",
+        "src/editor/core/i18n/I18n.ts",
+        "src/editor/core/i18n/lang/en.json",
+        "src/editor/core/i18n/lang/zh-CN.json",
+        "src/editor/core/layout/ContinuousSections.ts",
+        "src/editor/core/layout/LayoutEngine.ts",
+        "src/editor/core/layout/ParagraphBox.ts",
+        "src/editor/core/layout/TextMeasurer.ts",
+        "src/editor/core/listener/Listener.ts",
+        "src/editor/core/macro/MacroManager.ts",
+        "src/editor/core/observer/ImageObserver.ts",
+        "src/editor/core/observer/MouseObserver.ts",
+        "src/editor/core/observer/ScrollObserver.ts",
+        "src/editor/core/observer/SelectionObserver.ts",
+        "src/editor/core/override/Override.ts",
+        "src/editor/core/plugin/Plugin.ts",
+        "src/editor/core/position/Position.ts",
+        "src/editor/core/range/RangeManager.ts",
+        "src/editor/core/register/Register.ts",
+        "src/editor/core/render/BackendFactory.ts",
+        "src/editor/core/render/canvas/CanvasBackend.ts",
+        "src/editor/core/render/canvas/CanvasRenderer.ts",
+        "src/editor/core/render/canvas/CanvasSurface.ts",
+        "src/editor/core/render/model/DisplayList.ts",
+        "src/editor/core/render/svg/SvgBackend.ts",
+        "src/editor/core/render/svg/SvgRenderer.ts",
+        "src/editor/core/render/svg/SvgSurface.ts",
+        "src/editor/core/render/svg/scene/PathCompiler.ts",
+        "src/editor/core/render/svg/scene/ResourceKey.ts",
+        "src/editor/core/render/svg/scene/SceneCompiler.ts",
+        "src/editor/core/render/svg/scene/SceneKey.ts",
+        "src/editor/core/render/svg/scene/SceneReconciler.ts",
+        "src/editor/core/render/svg/scene/SvgNodeFactory.ts",
+        "src/editor/core/shortcut/Shortcut.ts",
+        "src/editor/core/shortcut/keys/listKeys.ts",
+        "src/editor/core/shortcut/keys/richtextKeys.ts",
+        "src/editor/core/shortcut/keys/titleKeys.ts",
+        "src/editor/core/validate/Validate.ts",
+        "src/editor/core/worker/WorkerManager.ts",
+        "src/editor/core/worker/works/catalog.ts?worker&inline",
+        "src/editor/core/worker/works/group.ts?worker&inline",
+        "src/editor/core/worker/works/value.ts?worker&inline",
+        "src/editor/core/worker/works/wordCount.ts?worker&inline",
+        "src/editor/core/zone/Zone.ts",
+        "src/editor/core/zone/ZoneTip.ts",
+        "src/editor/dataset/constant/Accessibility.ts",
+        "src/editor/dataset/constant/Background.ts",
+        "src/editor/dataset/constant/Badge.ts",
+        "src/editor/dataset/constant/Checkbox.ts",
+        "src/editor/dataset/constant/Column.ts",
+        "src/editor/dataset/constant/Common.ts",
+        "src/editor/dataset/constant/ContextMenu.ts",
+        "src/editor/dataset/constant/Control.ts",
+        "src/editor/dataset/constant/Cursor.ts",
+        "src/editor/dataset/constant/Editor.ts",
+        "src/editor/dataset/constant/Element.ts",
+        "src/editor/dataset/constant/Footer.ts",
+        "src/editor/dataset/constant/Graffiti.ts",
+        "src/editor/dataset/constant/Group.ts",
+        "src/editor/dataset/constant/Header.ts",
+        "src/editor/dataset/constant/Hint.ts",
+        "src/editor/dataset/constant/ImgCaption.ts",
+        "src/editor/dataset/constant/Label.ts",
+        "src/editor/dataset/constant/LineBreak.ts",
+        "src/editor/dataset/constant/LineNumber.ts",
+        "src/editor/dataset/constant/List.ts",
+        "src/editor/dataset/constant/Magnifier.ts",
+        "src/editor/dataset/constant/PageBorder.ts",
+        "src/editor/dataset/constant/PageBreak.ts",
+        "src/editor/dataset/constant/PageNumber.ts",
+        "src/editor/dataset/constant/Placeholder.ts",
+        "src/editor/dataset/constant/Radio.ts",
+        "src/editor/dataset/constant/Regular.ts",
+        "src/editor/dataset/constant/Ruler.ts",
+        "src/editor/dataset/constant/Separator.ts",
+        "src/editor/dataset/constant/Shortcut.ts",
+        "src/editor/dataset/constant/Spellcheck.ts",
+        "src/editor/dataset/constant/Table.ts",
+        "src/editor/dataset/constant/Title.ts",
+        "src/editor/dataset/constant/Trace.ts",
+        "src/editor/dataset/constant/Watermark.ts",
+        "src/editor/dataset/constant/WhiteSpace.ts",
+        "src/editor/dataset/constant/Zone.ts",
+        "src/editor/dataset/enum/Area.ts",
+        "src/editor/dataset/enum/Background.ts",
+        "src/editor/dataset/enum/Block.ts",
+        "src/editor/dataset/enum/Common.ts",
+        "src/editor/dataset/enum/Control.ts",
+        "src/editor/dataset/enum/DatePicker.ts",
+        "src/editor/dataset/enum/Editor.ts",
+        "src/editor/dataset/enum/Element.ts",
+        "src/editor/dataset/enum/Event.ts",
+        "src/editor/dataset/enum/KeyMap.ts",
+        "src/editor/dataset/enum/LineNumber.ts",
+        "src/editor/dataset/enum/List.ts",
+        "src/editor/dataset/enum/Macro.ts",
+        "src/editor/dataset/enum/Observer.ts",
+        "src/editor/dataset/enum/Row.ts",
+        "src/editor/dataset/enum/Text.ts",
+        "src/editor/dataset/enum/Title.ts",
+        "src/editor/dataset/enum/Trace.ts",
+        "src/editor/dataset/enum/VerticalAlign.ts",
+        "src/editor/dataset/enum/Watermark.ts",
+        "src/editor/dataset/enum/table/Table.ts",
+        "src/editor/dataset/enum/table/TableTool.ts",
+        "src/editor/index.ts",
+        "src/editor/utils/clipboard.ts",
+        "src/editor/utils/diff.ts",
+        "src/editor/utils/element.ts",
+        "src/editor/utils/externalBindings.ts",
+        "src/editor/utils/formattingSelection.ts",
+        "src/editor/utils/hotkey.ts",
+        "src/editor/utils/hyperlink.ts",
+        "src/editor/utils/iframeSandbox.ts",
         "src/editor/utils/imageSource.ts",
         "src/editor/utils/index.ts",
         "src/editor/utils/lineHeight.ts",

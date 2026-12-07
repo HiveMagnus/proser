@@ -4,7 +4,7 @@
   "packages": {
     "engine": {
       "name": "@hivemagnus/canvas-word-engine",
-      "version": "1.2.3",
+      "version": "2.1.0",
       "source": "packages/engine",
       "upstreamCommit": "948e6ac583f63efc48403e2a63a32456ee9c274c",
       "preservedPullRequests": [
@@ -15,7 +15,7 @@
         1508,
         1509
       ],
-      "releaseCommit": "a333ec5d20b64ec13995eef7d9c5331244b7bbec"
+      "releaseCommit": "82580f9f6b00d370b7e1b4203ac90c4e977ebcb2"
     },
     "codec": {
       "name": "@hivemagnus/canvas-word-codec",

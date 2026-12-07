@@ -24,6 +24,11 @@ a newer release. The general procedure (back up, switch the checkout and
 
 Nothing yet.
 
+## v1.4.1
+
+Follow the normal Compose upgrade procedure. Canvas now uses its current iframe
+sandbox defaults. Links with unsupported schemes are exported without a target.
+
 ## v1.4.0
 
 - **Replace secrets written to old request logs:** earlier releases logged
