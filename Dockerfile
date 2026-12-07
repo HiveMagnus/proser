@@ -43,10 +43,11 @@ RUN apk add --no-cache ca-certificates curl unzip \
 FROM wolfi AS runtime
 # Retain Wolfi's signed package inventory for vulnerability scans. The official
 # Node binary keeps the build and runtime on the same Node and native-addon ABI.
+# Use the maintained libxml2 package for the browser's transitive dependency.
 RUN apk upgrade --no-cache \
     && apk add --no-cache ca-certificates curl \
         openssl libssl3 libcrypto3 'openssl-4.0-libssl>=4.0.4-r0' 'openssl-4.0-libcrypto>=4.0.4-r0' \
-        libstdc++ libatomic gnutar gzip bzip2 \
+        libstdc++ libatomic gnutar gzip bzip2 'libxml2-16>=2.15.4-r6' \
         fontconfig font-opensans so:libglib-2.0.so.0 so:libnspr4.so so:libnss3.so \
         so:libatk-1.0.so.0 so:libatk-bridge-2.0.so.0 so:libdbus-1.so.3 so:libexpat.so.1 \
         so:libX11.so.6 so:libXcomposite.so.1 so:libXdamage.so.1 so:libXext.so.6 \
