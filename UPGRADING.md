@@ -24,6 +24,12 @@ a newer release. The general procedure (back up, switch the checkout and
 
 Nothing yet.
 
+## v1.4.2
+
+Follow the normal Compose upgrade procedure to switch to the Wolfi image.
+Keep the existing Compose project, environment file, and volumes. After
+readiness passes, export a PDF to verify the bundled renderer.
+
 ## v1.4.1
 
 Follow the normal Compose upgrade procedure. Canvas now uses its current iframe
