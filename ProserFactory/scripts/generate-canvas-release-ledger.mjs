@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFile, writeFile, mkdir, mkdtemp, rm, readdir } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
@@ -46,8 +47,16 @@ try {
     return ref;
   };
   for (const item of installed) {
-    const pack = JSON.parse(execFileSync('npm', ['pack', '--json', '--ignore-scripts', '--pack-destination', staging], { cwd: item.directory, encoding: 'utf8' }))[0];
+    const reference = `${item.manifest.name}@${item.manifest.version}`;
+    // Repacking an install hashes local modes and npm's packing layout. The release
+    // ledger records the exact published archive independently of either.
+    const pack = JSON.parse(execFileSync('npm', [
+      'pack', reference, '--json', '--ignore-scripts', '--registry=https://registry.npmjs.org/', '--pack-destination', staging,
+    ], { encoding: 'utf8' }))[0];
+    assert.equal(pack.name, item.manifest.name);
+    assert.equal(pack.version, item.manifest.version);
     const bytes = await readFile(path.join(staging, pack.filename));
+    assert.equal(pack.integrity, 'sha512-' + createHash('sha512').update(bytes).digest('base64'));
     distributions.push({ name: pack.name, version: pack.version, filename: pack.filename, integrity: pack.integrity, sha256: sha(bytes), files: pack.files.map(file => ({ path: file.path, size: file.size })).sort((a, b) => a.path.localeCompare(b.path)) });
     if (item.kind === 'codec') closure(item.manifest.name);
     else {
