@@ -6,8 +6,8 @@
       "name": "@hivemagnus/canvas-word-engine",
       "version": "2.1.0",
       "filename": "hivemagnus-canvas-word-engine-2.1.0.tgz",
-      "integrity": "sha512-u4KNm/yzA5MuAi8wJjiY4TY4JU6kfYVu9V3VRb8Pytsw6q6vhohWygIaQay51SqZqdgHiEnpVbfum4L8bMzEpA==",
-      "sha256": "87487ef695b8cc7aa4e2538c23e88121c4e285b277fdb158e852d3b8c6cac784",
+      "integrity": "sha512-TykJ3i8ELni//9uJ7SF4mNQsl2rxzc4Sbe5gXPAXrxgE3IGBnZVsbhGnq9GJV93hAFh8ZiI6tJ4/7YBh2QKIqA==",
+      "sha256": "fa68d244976fe039a445428af5999e7466f508ba1078345e8d4868170ed63d3f",
       "files": [
         {
           "path": "dist/build-manifest.json",
@@ -1279,8 +1279,8 @@
       "name": "@hivemagnus/canvas-word-codec",
       "version": "1.3.0",
       "filename": "hivemagnus-canvas-word-codec-1.3.0.tgz",
-      "integrity": "sha512-Q69/A1sIspgkoyOo+hcW7QSwgMHnAAkqmkCiOHJ3BCDNvNkD0OBv6B3vEbxc05l7sM4NEBrb8WYmHRJgFqgICg==",
-      "sha256": "d499e1a8039c281406c0411adba0141e2a0478c3c37b9f71ce5e94ad28940379",
+      "integrity": "sha512-62iV9IfkxwXcLMjMaXuBx5QWSMZhag89c/c8tJI6LYsqkRBnVjl69O+LfGq0i+Ys7mEljIw5VwfwcRJ5NgrWoQ==",
+      "sha256": "1914153e98d7741c6c5eebe883c179cfb7420719e603269f66c3e4f44b178416",
       "files": [
         {
           "path": "dist/cjs/errors.d.ts",

@@ -379,7 +379,7 @@
   "properties": [
     {
       "name": "proser:release-evidence-sha256",
-      "value": "2cf55b89d470ad1db882a73ca1833b5f59d04589acbfb02a2d3edde20dfe56ac"
+      "value": "d6a2ca448b03a7532cdf50d2e8d6661b9c2d3cbd0da52d25b2232596290891bf"
     },
     {
       "name": "proser:engine-build-helpers",
