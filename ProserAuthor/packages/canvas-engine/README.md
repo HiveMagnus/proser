@@ -1,7 +1,7 @@
 # Canvas integration fixtures
 
 The runtime is supplied by the exact `@hivemagnus/canvas-word-engine` dependency
-maintained in `ChefTaco/canvas-word`. This directory retains browser acceptance
+maintained in `HiveMagnus/canvas-word`. This directory retains browser acceptance
 fixtures and historical license/provenance records. It contains no editor
 runtime source or independent build. Fixtures import the installed package and
 its diagnostic `testing` entry, so they exercise the same bytes as the app.

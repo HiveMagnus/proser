@@ -71,7 +71,7 @@ try {
   const engine = installed.find(item => item.kind === 'engine');
   const build = await readJson(path.join(engine.directory, 'dist/build-manifest.json'));
   const evidence = {
-    schemaVersion: 2, sourceRepository: 'https://github.com/ChefTaco/canvas-word',
+    schemaVersion: 2, sourceRepository: 'https://github.com/HiveMagnus/canvas-word',
     distributions, coreBundledModules: build.outputs,
     preservedEditorPullRequests: [1495, 1496, 1505, 1506, 1508, 1509],
     historicalOwnedForkLedger: 'docs/history/canvas-owned-forks-20261108',

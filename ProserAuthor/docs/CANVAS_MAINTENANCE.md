@@ -2,7 +2,7 @@
 
 Author and Factory use exact versions of the published Canvas Word engine and
 DOCX codec. Their maintained source lives in
-[canvas-word](https://github.com/ChefTaco/canvas-word). The component lockfiles
+[canvas-word](https://github.com/HiveMagnus/canvas-word). The component lockfiles
 and [dependency provenance](../../ProserFactory/docs/canvas-dependencies.json)
 identify the installed distributions, notices, and SBOM. Historical public
 package provenance is retained under `docs/history/canvas-owned-forks-20261108/`.
