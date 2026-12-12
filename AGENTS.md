@@ -36,6 +36,15 @@ PostgreSQL and Redis fixtures in [CI and local validation](docs/CI.md#local-vali
 Documentation validation may use a placeholder `DATABASE_URL` because it
 loads the Prisma adapter without connecting to a database.
 
+## Stable release policy
+
+- Batch routine fixes into weekly patches and features into monthly minor releases.
+  Skip empty releases. Follow SemVer for breaking changes.
+- Expedite critical security fixes and repairs for broken installation or authentication.
+  Keep all required reviews, tests, signatures and publishing approvals.
+- Merge documentation and housekeeping to `main` without cutting a release.
+- Test exact `main` commits privately without public tags or publication. Never move release tags.
+
 ## Documentation and deployment
 
 The root Compose deployment uses one application image for Author, Factory and
