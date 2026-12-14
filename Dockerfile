@@ -1,4 +1,4 @@
-FROM node:24.23.0-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f AS build
+FROM node:24.24.0-slim@sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8 AS build
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl g++ make openssl python3 && rm -rf /var/lib/apt/lists/*
 RUN npm install --global corepack@0.36.0 && corepack enable
 WORKDIR /opt/proser
@@ -22,7 +22,7 @@ RUN cd author && corepack pnpm install --frozen-lockfile && corepack pnpm build 
     && find . -type d -name .turbo -prune -exec rm -r {} + \
     && node apps/web/scripts/container-runtime.mjs --prepare
 
-FROM cgr.dev/chainguard/wolfi-base@sha256:cc7d4006ee760d035bbfb8475cabbed324d2ee400bfce8972742a318608d31fd AS wolfi
+FROM cgr.dev/chainguard/wolfi-base@sha256:bfabb3bc945076de490603cd5bd0592c5cc1ae32b5f98450816754a08bd0ab3b AS wolfi
 
 FROM wolfi AS browser
 # Chrome for Testing publishes the stable headless shell for both architectures.
