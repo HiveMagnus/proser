@@ -100,7 +100,9 @@ name. The image records the tag version in `/opt/proser/factory/VERSION`, and
 Factory reports it from `/health` (with the metrics token), `GET /api` and the Settings page.
 
 The runtime uses Chainguard Wolfi and copies the same official Node binary
-used to build the applications and native addons. The runtime has no Node
+used to build the applications and native addons. The build checks that the
+copy runs and reports the Node release the build image declares, so a Node
+image update needs no other Dockerfile change. The runtime has no Node
 package manager. Playwright launches the checksum-pinned stable Chrome for
 Testing headless shell in Compose. Native installations continue to use
 Playwright's managed browser. When updating Chrome, check the pinned version
