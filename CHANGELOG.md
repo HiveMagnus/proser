@@ -6,7 +6,10 @@ are in the [Compose guide](docs/COMPOSE.md#upgrades-and-recovery).
 
 ## Unreleased
 
-Nothing yet.
+- Updates semver to 6.3.2 and 7.8.6 in Author and Factory for the range-parsing
+  ReDoS advisory GHSA-rfgr-cjwv-66j6.
+- Updates Vite to 8.3.8 in Author's test tooling for the development-server
+  advisory GHSA-p4f5-76q4-ffq7.
 
 ## v1.4.2 (2026-12-07)
 
