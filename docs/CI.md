@@ -108,6 +108,10 @@ against the [Chrome Stable security announcements](https://chromereleases.google
 and update both architecture checksums. APK inventory scans do not cover the
 separately downloaded browser.
 
+The image build checks that the copied Node binary runs on Wolfi and reports
+the release the build image declares in `NODE_VERSION`, so a Node image update
+needs no other Dockerfile change.
+
 The workflow builds natively for `linux/amd64` on `ubuntu-24.04` and for
 `linux/arm64` on `ubuntu-24.04-arm`. Each architecture checks image layers
 for accidental private files and first-party application secrets. It saves

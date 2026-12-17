@@ -127,3 +127,26 @@ test("the runtime stage copies Node without the builder's package managers", () 
     "the runtime stage runs a Node package manager",
   );
 });
+
+test("the runtime Node check follows the build image's Node release", () => {
+  const dockerfile = readFileSync("Dockerfile", "utf8").replace(/\\\n/g, " ");
+  // Dependabot updates the build image tag, so a literal version goes stale.
+  assert.doesNotMatch(
+    dockerfile,
+    /node --version\)"\s*!?=\s*"?v?\d/,
+    "the Dockerfile compares Node with a literal version",
+  );
+  const [build, runtime] = ["build", "runtime"].map((name) =>
+    dockerfile
+      .split(/^FROM\s/m)
+      .find((stage) => new RegExp(`\\sAS ${name}\\s`).test(stage)),
+  );
+  assert.match(
+    build,
+    /^RUN test "\$\(node --version\)" = "v\$NODE_VERSION" && printf 'v%s\\n' "\$NODE_VERSION" > \/opt\/node-version$/m,
+  );
+  assert.match(
+    runtime,
+    /^RUN --mount=type=bind,from=build,source=\/opt\/node-version,target=\/tmp\/node-version\s+test "\$\(node --version\)" = "\$\(cat \/tmp\/node-version\)"$/m,
+  );
+});
