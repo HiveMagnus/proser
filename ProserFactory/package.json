@@ -155,6 +155,9 @@
     "cross-spawn": "7.1.2",
     "ws": "8.23.0",
     "body-parser": "2.4.0",
+    "bullmq": {
+      "semver": "7.8.6"
+    },
     "deepmerge": "file:vendor/deepmerge",
     "test-exclude": "8.0.0"
   },
