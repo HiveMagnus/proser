@@ -10,6 +10,10 @@ are in the [Compose guide](docs/COMPOSE.md#upgrades-and-recovery).
   ReDoS advisory GHSA-rfgr-cjwv-66j6.
 - Updates Vite to 8.3.8 in Author's test tooling for the development-server
   advisory GHSA-p4f5-76q4-ffq7.
+- Builds the Compose image on `ghcr.io/hivemagnus/wolfi-base`, Hive's copy of
+  Chainguard's Wolfi base with the same digest, instead of pulling from
+  cgr.dev, whose anonymous rate limit can fail a build. The base image is the
+  same.
 
 ## v1.4.2 (2026-12-07)
 

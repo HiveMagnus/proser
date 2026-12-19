@@ -99,7 +99,11 @@ files to the release version; the workflow refuses a tag the packages do not
 name. The image records the tag version in `/opt/proser/factory/VERSION`, and
 Factory reports it from `/health` (with the metrics token), `GET /api` and the Settings page.
 
-The runtime uses Chainguard Wolfi and copies the same official Node binary
+The runtime uses Chainguard Wolfi through `ghcr.io/hivemagnus/wolfi-base`, Hive's
+copy of `cgr.dev/chainguard/wolfi-base` with the same digest, so builds do not
+depend on cgr.dev's anonymous rate limit. Dependabot updates the pin to the
+copy's `latest` tag, which Hive's Wolfi base copy workflow moves after copying
+upstream. The runtime copies the same official Node binary
 used to build the applications and native addons. The runtime has no Node
 package manager. Playwright launches the checksum-pinned stable Chrome for
 Testing headless shell in Compose. Native installations continue to use
