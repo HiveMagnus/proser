@@ -6,7 +6,13 @@ are in the [Compose guide](docs/COMPOSE.md#upgrades-and-recovery).
 
 ## Unreleased
 
-Nothing yet.
+- Moves Factory's job queue from BullMQ 5 to BullMQ 6.9.3, which includes a
+  fixed cron-parser, and removes the cron-parser override. Queued, delayed and
+  retained jobs carry over.
+- Jobs in a paused queue now count as `waiting` in the detailed `/health/queue`
+  response, which no longer has a separate `counts.paused`. The `paused` flag is
+  unchanged. Jobs that an earlier release queued while paused are counted after
+  the queue resumes.
 
 ## v1.4.3 (2026-12-27)
 

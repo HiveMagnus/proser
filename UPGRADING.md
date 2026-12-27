@@ -22,7 +22,14 @@ a newer release. The general procedure (back up, switch the checkout and
 
 ## Unreleased
 
-Nothing yet.
+- **Job queue:** Factory moves to BullMQ 6. There is nothing to convert: queued,
+  delayed and retained jobs carry over, in both directions.
+- **Rolling back with a paused queue:** if the release admission fence paused
+  the queues, reopen it before going back to v1.4.3 or earlier. BullMQ 5 can
+  drop waiting jobs when it resumes a queue that BullMQ 6 paused.
+- **Monitoring:** the detailed `/health/queue` response has no `counts.paused`
+  any more. Jobs in a paused queue count as `waiting`; `paused` still says
+  whether the queue is paused.
 
 ## v1.4.3
 

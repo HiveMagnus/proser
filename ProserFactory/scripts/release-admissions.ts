@@ -19,7 +19,7 @@ const judge=getLiveProseJudgeQueue();
 async function main(){
  await databaseService.connect();const action=process.argv[2]??'status';if(!['status','preview','close','reopen','drain','maintenance'].includes(action))throw new Error('Invalid release action');
  const queues=[getWorkflowQueue(),judge];
- const snapshot=async()=>({database:await releaseInventory(option('--cursor'),Number(option('--limit')??50),JSON.parse(option('--domain-cursors')??'{}'),option('--binding-cursor')),redis:await generationReplayService.releaseInventory(option('--redis-cursor')??'0'),queues:await Promise.all(queues.map(async queue=>({name:queue.name,observedAt:new Date().toISOString(),paused:await queue.isPaused(),counts:await queue.getJobCounts('active','waiting','delayed','paused','failed')})))});
+ const snapshot=async()=>({database:await releaseInventory(option('--cursor'),Number(option('--limit')??50),JSON.parse(option('--domain-cursors')??'{}'),option('--binding-cursor')),redis:await generationReplayService.releaseInventory(option('--redis-cursor')??'0'),queues:await Promise.all(queues.map(async queue=>({name:queue.name,observedAt:new Date().toISOString(),paused:await queue.isPaused(),counts:await queue.getJobCounts('active','waiting','delayed','failed')})))});
  let result:unknown;if(['status','preview'].includes(action)||!process.argv.includes('--apply')&&action!=='drain'){result={mode:'preview',requestedAction:action,...await snapshot()};}
  else if(action==='drain'){
   const maximumMs=Math.min(60000,Math.max(0,Number(option('--max-ms')??10000)));const deadline=Date.now()+maximumMs;const observations:unknown[]=[];let stable=0;let previous='';
