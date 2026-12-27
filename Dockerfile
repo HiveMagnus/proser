@@ -1,4 +1,4 @@
-FROM node:24.24.0-slim@sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8 AS build
+FROM node:24.24.0-slim@sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202 AS build
 # The official image names its Node release in NODE_VERSION. Record it so the
 # runtime stage checks its copy of this binary against the tag above.
 RUN test "$(node --version)" = "v$NODE_VERSION" && printf 'v%s\n' "$NODE_VERSION" > /opt/node-version
