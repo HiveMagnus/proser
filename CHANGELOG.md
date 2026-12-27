@@ -10,6 +10,13 @@ are in the [Compose guide](docs/COMPOSE.md#upgrades-and-recovery).
   ReDoS advisory GHSA-rfgr-cjwv-66j6.
 - Updates Vite to 8.3.8 in Author's test tooling for the development-server
   advisory GHSA-p4f5-76q4-ffq7.
+- Updates mysql2 to 3.25.0 in Factory for the SQL injection advisory
+  GHSA-f763-mv98-7rv9. Factory uses PostgreSQL; mysql2 is installed with Prisma.
+- Updates cron-parser to 5.10.7 in Factory for the memory exhaustion advisory
+  GHSA-r9w7-75q6-r884. BullMQ 5 cannot run cron patterns with this version.
+  Factory does not use them; move to BullMQ 6 before adding any.
+- Updates parse5 to 8.1.1 in Author's test tooling for the denial of service
+  advisory GHSA-wp8c-jm64-5g84.
 - Builds the Compose image on `ghcr.io/hivemagnus/wolfi-base`, Hive's copy of
   Chainguard's Wolfi base with the same digest, instead of pulling from
   cgr.dev, whose anonymous rate limit can fail a build. The base image is the
