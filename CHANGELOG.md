@@ -6,6 +6,10 @@ are in the [Compose guide](docs/COMPOSE.md#upgrades-and-recovery).
 
 ## Unreleased
 
+Nothing yet.
+
+## v1.4.4 (2026-12-27)
+
 - Moves Factory's job queue from BullMQ 5 to BullMQ 6.9.3, which includes a
   fixed cron-parser, and removes the cron-parser override. Queued, delayed and
   retained jobs carry over.
