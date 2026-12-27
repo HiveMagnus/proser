@@ -24,6 +24,11 @@ a newer release. The general procedure (back up, switch the checkout and
 
 Nothing yet.
 
+## v1.4.3
+
+Follow the normal Compose upgrade procedure. This release has no database
+migration and no configuration change.
+
 ## v1.4.2
 
 Follow the normal Compose upgrade procedure to switch to the Wolfi image.
