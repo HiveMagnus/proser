@@ -56,7 +56,7 @@ export async function startWorkerHeartbeat(workers: Worker[]): Promise<() => Pro
   const publish = async () => {
     try {
       const queues: string[] = [];
-      for (const worker of workers) if (worker.isRunning() && !worker.isPaused() && (await worker.client).status === 'ready') queues.push(worker.name);
+      for (const worker of workers) if (worker.isRunning() && !worker.isPaused() && (await worker.getBackend().client).status === 'ready') queues.push(worker.name);
       const timestamp = Date.now();
       const receipt: WorkerHeartbeat = { schemaVersion: 1, timestamp, queues, revision };
       const results = await redis.multi()
