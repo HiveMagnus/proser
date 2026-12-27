@@ -22,6 +22,13 @@ a newer release. The general procedure (back up, switch the checkout and
 
 ## Unreleased
 
+Nothing yet.
+
+## v1.4.4
+
+Follow the normal Compose upgrade procedure. This release has no database
+migration and no configuration change.
+
 - **Job queue:** Factory moves to BullMQ 6. There is nothing to convert: queued,
   delayed and retained jobs carry over, in both directions.
 - **Rolling back with a paused queue:** if the release admission fence paused
