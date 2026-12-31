@@ -24,6 +24,11 @@ a newer release. The general procedure (back up, switch the checkout and
 
 Nothing yet.
 
+## v1.4.5
+
+Use the normal Compose upgrade procedure. This security update needs no schema,
+queue or configuration changes.
+
 ## v1.4.4
 
 Follow the normal Compose upgrade procedure. This release has no database
