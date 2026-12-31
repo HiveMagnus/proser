@@ -6,14 +6,41 @@ are in the [Compose guide](docs/COMPOSE.md#upgrades-and-recovery).
 
 ## Unreleased
 
+Nothing yet.
+
+## v1.4.5 (2026-12-31)
+
+- Update Factory to Puppeteer 25.19.0 and ws 8.23.4 for WebSocket denial-of-service fixes.
+- Refresh gRPC, glob, js-yaml and minimatch security pins.
+
+## v1.4.4 (2026-12-27)
+
+- Moves Factory's job queue from BullMQ 5 to BullMQ 6.9.3, which includes a
+  fixed cron-parser, and removes the cron-parser override. Queued, delayed and
+  retained jobs carry over.
+- Jobs in a paused queue now count as `waiting` in the detailed `/health/queue`
+  response, which no longer has a separate `counts.paused`. The `paused` flag is
+  unchanged. Jobs that an earlier release queued while paused are counted after
+  the queue resumes.
+
+## v1.4.3 (2026-12-27)
+
 - Updates semver to 6.3.2 and 7.8.6 in Author and Factory for the range-parsing
   ReDoS advisory GHSA-rfgr-cjwv-66j6.
 - Updates Vite to 8.3.8 in Author's test tooling for the development-server
   advisory GHSA-p4f5-76q4-ffq7.
+- Updates mysql2 to 3.25.0 in Factory for the SQL injection advisory
+  GHSA-f763-mv98-7rv9. Factory uses PostgreSQL; mysql2 is installed with Prisma.
+- Updates cron-parser to 5.10.7 in Factory for the memory exhaustion advisory
+  GHSA-r9w7-75q6-r884. BullMQ 5 cannot run cron patterns with this version.
+  Factory does not use them; move to BullMQ 6 before adding any.
+- Updates parse5 to 8.1.1 in Author's test tooling for the denial of service
+  advisory GHSA-wp8c-jm64-5g84.
 - Builds the Compose image on `ghcr.io/hivemagnus/wolfi-base`, Hive's copy of
   Chainguard's Wolfi base with the same digest, instead of pulling from
-  cgr.dev, whose anonymous rate limit can fail a build. The base image is the
-  same.
+  cgr.dev, whose anonymous rate limit can fail a build.
+- Updates the Compose image to Node 24.24.0 and a newer Wolfi base.
+- Updates HiveCommon to 0.13.1 in Author and Factory.
 
 ## v1.4.2 (2026-12-07)
 
