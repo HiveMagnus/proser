@@ -8,6 +8,11 @@ are in the [Compose guide](docs/COMPOSE.md#upgrades-and-recovery).
 
 Nothing yet.
 
+## v1.4.5 (2026-12-31)
+
+- Update Factory to Puppeteer 25.19.0 and ws 8.23.4 for WebSocket denial-of-service fixes.
+- Refresh gRPC, glob, js-yaml and minimatch security pins.
+
 ## v1.4.4 (2026-12-27)
 
 - Moves Factory's job queue from BullMQ 5 to BullMQ 6.9.3, which includes a
