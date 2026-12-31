@@ -95,6 +95,10 @@ pre-existing pauses stay paused. An old close receipt recovered after a later
 reopen does not pause queues again. Concurrent/operator queue intervention needs
 explicit reconciliation; SQL and Redis are not one atomic transaction.
 
+Reopen the fence before rolling back to v1.4.3 or earlier. Those releases use
+BullMQ 5, which can drop waiting jobs when it resumes a queue that BullMQ 6
+paused.
+
 ## Candidate-specific release handoff
 
 The executable first-transition path is documented in

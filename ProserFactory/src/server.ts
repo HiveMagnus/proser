@@ -148,7 +148,7 @@ export function createApp() {
     }
     try {
       const workflowQ = getWorkflowQueue();
-      const counts = await workflowQ.getJobCounts('waiting', 'active', 'completed', 'failed', 'delayed', 'paused');
+      const counts = await workflowQ.getJobCounts('waiting', 'active', 'completed', 'failed', 'delayed');
       const paused = await workflowQ.isPaused().catch(() => false);
       if (!detailed) return res.json({ status: 'ok' });
       // Workers running (best-effort)
